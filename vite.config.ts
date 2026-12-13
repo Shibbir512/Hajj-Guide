@@ -19,6 +19,7 @@ export default defineConfig(({mode}) => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
           globIgnores: ['**/fatwas_data*'],
+          navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/google.*\.html$/],
           maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
           runtimeCaching: [
             {

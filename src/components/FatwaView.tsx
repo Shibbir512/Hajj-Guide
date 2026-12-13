@@ -1,5 +1,15 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, Filter, BookOpen, ChevronLeft, ChevronRight, HelpCircle, ChevronUp, ChevronDown, Loader2, RotateCcw, LayoutGrid, CheckCircle2, Sparkles, Share2, Copy, Link as LinkIcon } from 'lucide-react';
+import {
+  CATEGORY_META_MAP,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  SITE_URL,
+  getCategoryPath,
+  getFatwaPath,
+  parseCurrentRoute,
+  updateDocumentSeo,
+} from '../utils/routes';
 
 interface Fatwa {
   Year: number;
@@ -11,28 +21,7 @@ interface Fatwa {
   Link: string;
 }
 
-interface CategoryMeta {
-  icon: string;
-  title: string;
-  description: string;
-}
-
-const CATEGORY_META: Record<string, CategoryMeta> = {
-  'নামায': { icon: '🕌', title: 'নামায', description: 'ফরজ, জামাত, কসর, মুসাফির ও জানাযা' },
-  'ব্যবসা ও লেনদেন': { icon: '💼', title: 'ব্যবসা ও লেনদেন', description: 'বেচাকেনা, চুক্তি, চাকরি ও ঋণ' },
-  'বিবাহ ও তালাক': { icon: '💍', title: 'বিবাহ ও তালাক', description: 'নিকাহ, দেনমোহর, ভরণপোষণ ও দাম্পত্য' },
-  'রোজা': { icon: '🌙', title: 'রোজা', description: 'সিয়াম, সেহরি, ইফতার ও তারাবীহ' },
-  'যাকাত ও দান': { icon: '💰', title: 'যাকাত ও দান', description: 'নিসাব, সদকাতুল ফিতর ও নফল সদকা' },
-  'পবিত্রতা': { icon: '💧', title: 'পবিত্রতা', description: 'ওযু, গোসল, তায়াম্মুম ও তাহারাত' },
-  'হজ্ব ও ওমরাহ': { icon: '🕋', title: 'হজ্ব ও ওমরাহ', description: 'ইহরাম, তাওয়াফ, সায়ী ও যিয়ারত' },
-  'কুরবানী ও আকীকা': { icon: '🐑', title: 'কুরবানী ও আকীকা', description: 'পশু নির্বাচন, জবাই ও গোশত বণ্টন' },
-  'মিরাস ও বণ্টন': { icon: '📜', title: 'মিরাস ও বণ্টন', description: 'উত্তরাধিকার সম্পত্তি ও ফারায়েজ' },
-  'আদব ও আখলাক': { icon: '🌸', title: 'আদব ও আখলাক', description: 'দৈনন্দিন শিষ্টাচার, সালাম ও চরিত্র' },
-  'হালাল-হারাম ও অন্যান্য': { icon: '⚖️', title: 'হালাল-হারাম', description: 'খাবার, পোশাক ও হালাল উপার্জন' },
-  'দোয়া ও আমল': { icon: '🤲', title: 'দোয়া ও আমল', description: 'মাসনূন দোয়া, জিকির ও ফজিলত' },
-  'বিবিধ (অন্যান্য)': { icon: '📚', title: 'বিবিধ (অন্যান্য)', description: 'সমসাময়িক বিষয় ও বিবিধ জিজ্ঞাসা' },
-  'ইতিহাস ও সীরাত': { icon: '📖', title: 'ইতিহাস ও সীরাত', description: 'নবী-রাসূল ও ঐতিহাসিক ঘটনা' },
-};
+const CATEGORY_META = CATEGORY_META_MAP;
 
 const toBengaliNumber = (num: number): string => {
   const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -77,27 +66,26 @@ const FatwaCard = React.memo(({
   fatwa, 
   index, 
   isExpanded, 
-  setExpandedId, 
+  onToggleExpand, 
   selectCategory, 
   meta, 
   searchTerm, 
   maxSearchScore,
   toBengaliNumber 
 }: any) => {
+  const idParts = fatwa.Link?.split('/').filter(Boolean) || [];
+  const fatwaId = idParts[idParts.length - 1] || '';
+  const fatwaPath = getFatwaPath(fatwaId);
+  const plainQuestion = fatwa.Question?.replace(/<[^>]+>/g, '').slice(0, 60) || '';
+
   const handleCopyLink = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const parts = fatwa.Link?.split('/').filter(Boolean) || [];
-    const id = parts[parts.length - 1];
-    if (id) {
-      const url = `${window.location.origin}${window.location.pathname}#fatwa-${id}`;
+    if (fatwaId) {
+      const url = `${SITE_URL}${fatwaPath}`;
       navigator.clipboard.writeText(url);
       alert('ফতোয়ার লিংক কপি করা হয়েছে!');
     }
   };
-
-  const idParts = fatwa.Link?.split('/').filter(Boolean) || [];
-  const fatwaId = idParts[idParts.length - 1] || '';
-  const plainQuestion = fatwa.Question?.replace(/<[^>]+>/g, '').slice(0, 60) || '';
 
   return (
     <div 
@@ -107,12 +95,12 @@ const FatwaCard = React.memo(({
       {/* Header Section */}
       <div 
         className="p-5 sm:p-7 cursor-pointer hover:bg-slate-50/70 dark:hover:bg-[#0e2730]/50 transition-colors"
-        onClick={() => setExpandedId(isExpanded ? null : index)}
+        onClick={() => onToggleExpand(index, fatwa)}
         role="button"
         tabIndex={0}
         aria-expanded={isExpanded}
         aria-label={`ফতোয়া বিস্তারিত দেখুন: ${plainQuestion}`}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setExpandedId(isExpanded ? null : index); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onToggleExpand(index, fatwa); }}
       >
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 sm:w-11 sm:h-11 bg-[#123944]/10 dark:bg-[#123944]/40 text-[#123944] dark:text-[#7fd4e6] border border-[#1b4e5b]/20 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 font-serif font-bold text-lg">
@@ -139,8 +127,10 @@ const FatwaCard = React.memo(({
             )}
 
             <div className="flex flex-wrap items-center gap-2 mt-1">
-              <button 
+              <a
+                href={getCategoryPath(fatwa.Category)}
                 onClick={(e) => {
+                  e.preventDefault();
                   e.stopPropagation();
                   selectCategory(fatwa.Category);
                 }}
@@ -149,7 +139,7 @@ const FatwaCard = React.memo(({
               >
                 <span>{meta?.icon || '📌'}</span>
                 <span>{fatwa.Category}</span>
-              </button>
+              </a>
 
               {fatwa.Subcategory && fatwa.Subcategory !== 'Unknown' && (
                 <span className="bg-gray-100 dark:bg-white/5 text-gray-700 dark:text-white/70 px-2.5 py-1 text-xs rounded-md font-medium">
@@ -185,7 +175,24 @@ const FatwaCard = React.memo(({
                 <span className="text-xs text-gray-600 dark:text-white/70 font-medium">
                   মাসিক আল কাউসার প্রশ্নোত্তর ও ফতোয়া বিভাগ
                 </span>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
+                  {fatwaId && (
+                    <a
+                      href={fatwaPath}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        window.history.pushState(null, '', fatwaPath);
+                        const titleText = plainQuestion || 'ফতোয়া';
+                        updateDocumentSeo(`${titleText} | মাসিক আল কাউসারের ফতোয়া`, getAnswerPreview(fatwa.Answer, 155), fatwaPath);
+                      }}
+                      className="text-xs text-gray-600 hover:text-[#174653] dark:text-gray-300 dark:hover:text-[#deb37d] font-semibold flex items-center gap-1 transition-colors focus:outline-none focus:ring-1 focus:ring-[#174653] rounded"
+                      title="ফতোয়ার স্থায়ী পেজ"
+                    >
+                      <span>স্থায়ী লিংক</span>
+                    </a>
+                  )}
+
                   <button 
                     onClick={handleCopyLink}
                     className="text-xs text-gray-600 hover:text-[#174653] dark:text-gray-300 dark:hover:text-[#deb37d] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#174653] rounded"
@@ -218,15 +225,31 @@ const FatwaCard = React.memo(({
   );
 });
 
+const getPreloadedFatwa = (): Fatwa | null => {
+  if (typeof document === 'undefined') return null;
+  try {
+    const el = document.getElementById('__PRELOADED_FATWA__');
+    if (el && el.textContent) {
+      return normalizeFatwa(JSON.parse(el.textContent) as Fatwa);
+    }
+  } catch {
+    return null;
+  }
+  return null;
+};
+
 export const FatwaView: React.FC = () => {
+  const initialRoute = useMemo(() => parseCurrentRoute(), []);
+  const preloadedFatwa = useMemo(() => getPreloadedFatwa(), []);
+
   const [searchInput, setSearchInput] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialRoute.category || 'All');
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [expandedId, setExpandedId] = useState<number | null>(0);
 
-  const [pendingDeepLink, setPendingDeepLink] = useState<string | null>(null);
+  const [pendingDeepLink, setPendingDeepLink] = useState<string | null>(initialRoute.fatwaId || null);
   const [deepLinkScrolled, setDeepLinkScrolled] = useState(false);
 
   const [isPending, startTransition] = React.useTransition();
@@ -234,8 +257,8 @@ export const FatwaView: React.FC = () => {
 
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  const [fatwas, setFatwas] = useState<Fatwa[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [fatwas, setFatwas] = useState<Fatwa[]>(() => (preloadedFatwa ? [preloadedFatwa] : []));
+  const [isLoading, setIsLoading] = useState(!preloadedFatwa);
 
   useEffect(() => {
     import('../data/fatwas_data.json')
@@ -245,21 +268,40 @@ export const FatwaView: React.FC = () => {
         setFatwas(normalized);
         setIsLoading(false);
 
-        if (typeof window !== 'undefined' && window.location.hash) {
-          const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
-          if (hash.startsWith('category-')) {
-            setSelectedCategory(hash.replace('category-', ''));
-          } else if (hash.startsWith('cat-')) {
-            setSelectedCategory(hash.replace('cat-', ''));
-          } else if (hash.startsWith('fatwa-')) {
-            setPendingDeepLink(hash.replace('fatwa-', ''));
-          }
+        const route = parseCurrentRoute();
+        if (route.category) {
+          setSelectedCategory(route.category);
+        } else if (route.fatwaId) {
+          setPendingDeepLink(route.fatwaId);
         }
       })
       .catch((err) => {
         console.error('Failed to load fatwas data:', err);
         setIsLoading(false);
       });
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const route = parseCurrentRoute();
+      if (route.fatwaId) {
+        setDeepLinkScrolled(false);
+        setPendingDeepLink(route.fatwaId);
+      } else if (route.category) {
+        setSelectedCategory(route.category);
+        setSelectedSubcategory('All');
+        setCurrentPage(1);
+        setExpandedId(0);
+      } else {
+        setSelectedCategory('All');
+        setSelectedSubcategory('All');
+        setCurrentPage(1);
+        setExpandedId(0);
+        updateDocumentSeo(DEFAULT_TITLE, DEFAULT_DESCRIPTION, '/');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
 
@@ -418,21 +460,28 @@ export const FatwaView: React.FC = () => {
     if (pendingDeepLink && filteredFatwas.length > 0 && !deepLinkScrolled) {
       const idx = filteredFatwas.findIndex(f => f.Link?.endsWith(`/${pendingDeepLink}/`));
       if (idx !== -1) {
+        const f = filteredFatwas[idx];
         const page = Math.floor(idx / itemsPerPage) + 1;
         setCurrentPage(page);
         setExpandedId(idx % itemsPerPage);
         setDeepLinkScrolled(true);
+        const plainQ = f.Question?.replace(/<[^>]+>/g, '').trim() || 'ফতোয়া';
+        updateDocumentSeo(
+          `${plainQ.slice(0, 70)} | মাসিক আল কাউসারের ফতোয়া`,
+          getAnswerPreview(f.Answer, 155),
+          getFatwaPath(pendingDeepLink)
+        );
         setTimeout(() => {
           document.getElementById(`fatwa-${pendingDeepLink}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           setPendingDeepLink(null);
-        }, 300);
+        }, 250);
       } else {
         // Find in all fatwas
         const globalIdx = fatwas.findIndex(f => f.Link?.endsWith(`/${pendingDeepLink}/`));
         if (globalIdx !== -1) {
           const f = fatwas[globalIdx];
           setSelectedCategory(f.Category);
-          setSelectedSubcategory(f.Subcategory);
+          setSelectedSubcategory('All');
           setSearchInput('');
           setSearchTerm('');
           // Will re-run once filteredFatwas updates
@@ -446,18 +495,48 @@ export const FatwaView: React.FC = () => {
   const totalPages = Math.ceil(filteredFatwas.length / itemsPerPage);
   const currentFatwas = filteredFatwas.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
+  const handleToggleExpand = React.useCallback((idx: number, fatwa: Fatwa) => {
+    setExpandedId(prev => {
+      const next = prev === idx ? null : idx;
+      if (next !== null && typeof window !== 'undefined') {
+        const parts = fatwa.Link?.split('/').filter(Boolean) || [];
+        const fid = parts[parts.length - 1];
+        if (fid) {
+          const path = getFatwaPath(fid);
+          window.history.replaceState(null, '', path);
+          const plainQ = fatwa.Question?.replace(/<[^>]+>/g, '').trim() || 'ফতোয়া';
+          updateDocumentSeo(
+            `${plainQ.slice(0, 70)} | মাসিক আল কাউসারের ফতোয়া`,
+            getAnswerPreview(fatwa.Answer, 155),
+            path
+          );
+        }
+      }
+      return next;
+    });
+  }, []);
+
   const selectCategory = (cat: string) => {
     setSelectedCategory(cat);
     setSelectedSubcategory('All');
     setCurrentPage(1);
     setExpandedId(0);
 
-    // Update URL hash for direct bookmarking and search index visibility
+    // Update clean URL for SEO & bookmarking
     if (typeof window !== 'undefined') {
+      const catPath = getCategoryPath(cat);
+      if (window.location.pathname !== catPath || window.location.hash) {
+        window.history.pushState(null, '', catPath);
+      }
       if (cat === 'All') {
-        history.replaceState(null, '', window.location.pathname);
+        updateDocumentSeo(DEFAULT_TITLE, DEFAULT_DESCRIPTION, '/');
       } else {
-        history.replaceState(null, '', `#category-${encodeURIComponent(cat)}`);
+        const meta = CATEGORY_META[cat];
+        updateDocumentSeo(
+          `${cat} বিষয়ক ফতোয়া ও মাসায়েল | মাসিক আল কাউসারের ফতোয়া`,
+          `${cat} সংক্রান্ত প্রামাণ্য ফতোয়া ও প্রশ্নোত্তর — ${meta?.description || 'মাসিক আল কাউসারের শরয়ী সমাধান'}।`,
+          catPath
+        );
       }
     }
 
@@ -474,7 +553,8 @@ export const FatwaView: React.FC = () => {
     setCurrentPage(1);
     setExpandedId(0);
     if (typeof window !== 'undefined') {
-      history.replaceState(null, '', window.location.pathname);
+      window.history.pushState(null, '', '/');
+      updateDocumentSeo(DEFAULT_TITLE, DEFAULT_DESCRIPTION, '/');
     }
   };
 
@@ -512,7 +592,7 @@ export const FatwaView: React.FC = () => {
           <div className="flex items-center gap-3 self-start md:self-auto bg-[#0a1e24]/75 backdrop-blur-md border border-[#205260]/60 px-5 py-3.5 rounded-xl shadow-inner">
             <div className="text-right">
               <span className="block text-2xl font-bold font-serif text-[#deb37d] leading-none">
-                {isLoading ? '৪৮০০+' : toBengaliNumber(fatwas.length)}
+                {isLoading ? '৫২৭৫' : toBengaliNumber(fatwas.length)}
               </span>
               <span className="text-[11px] text-[#d5eaf0] font-medium">সর্বমোট ফতোয়া</span>
             </div>
@@ -537,23 +617,31 @@ export const FatwaView: React.FC = () => {
             </h2>
           </div>
           {selectedCategory !== 'All' && (
-            <button
-              onClick={() => selectCategory('All')}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                selectCategory('All');
+              }}
               aria-label="সকল ক্যাটাগরি দেখুন"
               className="text-xs text-[#174653] dark:text-[#deb37d] hover:underline flex items-center gap-1 font-semibold cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>সকল ক্যাটাগরি দেখুন</span>
-            </button>
+            </a>
           )}
         </div>
 
         {/* Categories Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
           
-          {/* All Categories Button */}
-          <button
-            onClick={() => selectCategory('All')}
+          {/* All Categories Link */}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              selectCategory('All');
+            }}
             aria-label="সকল ফতোয়া ক্যাটাগরি"
             className={`p-4 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between ${
               selectedCategory === 'All'
@@ -570,10 +658,10 @@ export const FatwaView: React.FC = () => {
                 সকল ফতোয়া
               </h3>
               <p className={`text-[11px] mt-1 font-medium ${selectedCategory === 'All' ? 'text-[#cde5ea]' : 'text-gray-600 dark:text-white/60'}`}>
-                {isLoading ? '৪৮০০+ টি ফতোয়া' : `${toBengaliNumber(fatwas.length)} টি ফতোয়া`}
+                {isLoading ? '৫২৭৫ টি ফতোয়া' : `${toBengaliNumber(fatwas.length)} টি ফতোয়া`}
               </p>
             </div>
-          </button>
+          </a>
 
           {/* Individual Category Cards */}
           {categories.filter(c => c !== 'All').map(cat => {
@@ -582,9 +670,13 @@ export const FatwaView: React.FC = () => {
             const isSelected = selectedCategory === cat;
 
             return (
-              <button
+              <a
                 key={cat}
-                onClick={() => selectCategory(cat)}
+                href={getCategoryPath(cat)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  selectCategory(cat);
+                }}
                 aria-label={`${cat} ক্যাটাগরির ফতোয়া`}
                 className={`p-4 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between group ${
                   isSelected
@@ -609,7 +701,7 @@ export const FatwaView: React.FC = () => {
                     {isLoading ? 'ফতোয়া তালিকা' : `${toBengaliNumber(count)} টি ফতোয়া`}
                   </p>
                 </div>
-              </button>
+              </a>
             );
           })}
         </div>
@@ -705,7 +797,7 @@ export const FatwaView: React.FC = () => {
                 onChange={(e) => selectCategory(e.target.value)}
                 aria-label="ক্যাটাগরি নির্বাচন করুন"
               >
-                <option value="All">সব ক্যাটাগরি ({isLoading ? '৪৮০০+' : toBengaliNumber(fatwas.length)})</option>
+                <option value="All">সব ক্যাটাগরি ({isLoading ? '৫২৭৫' : toBengaliNumber(fatwas.length)})</option>
                 {categories.filter(c => c !== 'All').map(cat => (
                   <option key={cat} value={cat}>
                     {cat} ({isLoading ? '--' : toBengaliNumber(categoryCounts[cat] || 0)})
@@ -792,7 +884,7 @@ export const FatwaView: React.FC = () => {
                 fatwa={fatwa}
                 index={index}
                 isExpanded={expandedId === index}
-                setExpandedId={setExpandedId}
+                onToggleExpand={handleToggleExpand}
                 selectCategory={selectCategory}
                 meta={CATEGORY_META[fatwa.Category]}
                 searchTerm={searchTerm}

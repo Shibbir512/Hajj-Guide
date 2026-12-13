@@ -2,6 +2,13 @@ import { BookOpen, Calendar, HandHeart, Info, MapPin, Moon, Sun, Map as MapIcon,
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { hajjData, DayGuide, Prayer, Action } from './data';
 import { FatwaView } from './components/FatwaView';
+import {
+  ActiveView,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  parseCurrentRoute,
+  updateDocumentSeo,
+} from './utils/routes';
 
 // Lazy loaded views to reduce initial bundle and unused JS
 const HajjMap = lazy(() => import('./components/HajjMap').then(m => ({ default: m.HajjMap })));
@@ -159,16 +166,56 @@ const DaySection: React.FC<{
 export default function App() {
   const [blessingVisible, setBlessingVisible] = useState(false);
   const [isDark, setIsDark] = useState(false);
-  const [activeView, setActiveView] = useState<'fatwa' | 'guide' | 'articles' | 'bookmarks'>(() => {
-    if (typeof window !== 'undefined' && window.location.hash) {
-      const hash = window.location.hash;
-      if (hash.startsWith('#guide')) return 'guide';
-      if (hash.startsWith('#articles')) return 'articles';
-      if (hash.startsWith('#bookmarks')) return 'bookmarks';
-      if (hash.startsWith('#fatwa') || hash.startsWith('#category-') || hash.startsWith('#cat-')) return 'fatwa';
+  const [activeView, setActiveView] = useState<ActiveView>(() => parseCurrentRoute().view);
+
+  const navigateToView = (view: ActiveView, resetToHome = false) => {
+    setActiveView(view);
+    if (typeof window !== 'undefined') {
+      const pathMap: Record<ActiveView, string> = {
+        fatwa: '/',
+        guide: '/guide/',
+        articles: '/articles/',
+        bookmarks: '/bookmarks/',
+      };
+      const targetPath = pathMap[view];
+      if (view !== 'fatwa' || resetToHome) {
+        if (window.location.pathname !== targetPath || window.location.hash) {
+          window.history.pushState(null, '', targetPath);
+        }
+      }
+      if (view === 'guide') {
+        updateDocumentSeo(
+          'সহজ হজ্জ গাইড ও ইন্টারেক্টিভ ম্যাপ | মাসিক আল কাউসারের ফতোয়া',
+          'হজ্জ ও ওমরাহর বিস্তারিত নিয়মকানুন, মিনা-আরাফাহ-মুযদালিফার আমল, দোয়া ও ইন্টারেক্টিভ হজ্জ ম্যাপ।',
+          '/guide/'
+        );
+      } else if (view === 'articles') {
+        updateDocumentSeo(
+          'ইসলামিক প্রবন্ধ ও নিবন্ধসমূহ | মাসিক আল কাউসারের ফতোয়া',
+          'হজ্জ, ওমরাহ ও সমসাময়িক ইসলামিক বিষয়াবলী নিয়ে প্রামাণ্য প্রবন্ধ ও নিবন্ধসমূহ।',
+          '/articles/'
+        );
+      } else if (view === 'bookmarks') {
+        updateDocumentSeo(
+          'সংরক্ষিত বুকমার্ক | মাসিক আল কাউসারের ফতোয়া',
+          'আপনার বুকমার্ক করা মাসনূন দোয়া ও গুরুত্বপূর্ণ আমলসমূহের তালিকা।',
+          '/bookmarks/'
+        );
+      } else if (resetToHome) {
+        updateDocumentSeo(DEFAULT_TITLE, DEFAULT_DESCRIPTION, '/');
+      }
     }
-    return 'fatwa';
-  });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parseCurrentRoute();
+      setActiveView(parsed.view);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const [bookmarkedDuas, setBookmarkedDuas] = useState<string[]>(() => {
     try {
@@ -220,8 +267,12 @@ export default function App() {
       <nav className="sticky top-0 z-50 bg-white/95 dark:bg-[#091a1f]/95 border-b border-[#dbe6e9] dark:border-[#193a44] transition-colors duration-300 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 md:px-12 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center justify-between w-full md:w-auto">
-            <button 
-              onClick={() => { setActiveView('fatwa'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToView('fatwa', true);
+              }}
               className="flex items-center gap-3 text-left cursor-pointer group"
               aria-label="মাসিক আল কাউসারের ফতোয়া হোমপেজ"
             >
@@ -236,7 +287,7 @@ export default function App() {
                   বিষয়ভিত্তিক শরয়ী প্রশ্নোত্তর ও মাসায়েল ভাণ্ডার
                 </span>
               </div>
-            </button>
+            </a>
 
             {/* Quick Actions for Mobile */}
             <div className="flex items-center gap-2 md:hidden">
@@ -261,8 +312,12 @@ export default function App() {
                   WebkitOverflowScrolling: 'touch'
                 }}
               >
-                <button 
-                  onClick={() => { setActiveView('fatwa'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToView('fatwa', true);
+                  }}
                   aria-label="ফতোয়া ও মাসায়েল ট্যাব"
                   className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full font-bold transition-all duration-300 text-xs sm:text-[13px] tracking-wide cursor-pointer flex-shrink-0 ${
                     activeView === 'fatwa' 
@@ -272,10 +327,14 @@ export default function App() {
                 >
                   <HandHeart className="w-4 h-4" />
                   <span>ফতোয়া ও মাসায়েল</span>
-                </button>
+                </a>
 
-                <button 
-                  onClick={() => { setActiveView('guide'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
+                <a
+                  href="/guide/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToView('guide');
+                  }}
                   aria-label="হজ্জ গাইড ট্যাব"
                   className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full font-bold transition-all duration-300 text-xs sm:text-[13px] tracking-wide cursor-pointer flex-shrink-0 ${
                     activeView === 'guide' 
@@ -285,10 +344,14 @@ export default function App() {
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>হজ্জ গাইড</span>
-                </button>
+                </a>
 
-                <button 
-                  onClick={() => { setActiveView('articles'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
+                <a
+                  href="/articles/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToView('articles');
+                  }}
                   aria-label="প্রবন্ধসমূহ ট্যাব"
                   className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full font-bold transition-all duration-300 text-xs sm:text-[13px] tracking-wide cursor-pointer flex-shrink-0 ${
                     activeView === 'articles' 
@@ -298,10 +361,14 @@ export default function App() {
                 >
                   <Info className="w-4 h-4" />
                   <span>প্রবন্ধসমূহ</span>
-                </button>
+                </a>
 
-                <button 
-                  onClick={() => { setActiveView('bookmarks'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
+                <a
+                  href="/bookmarks/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToView('bookmarks');
+                  }}
                   aria-label="বুকমার্ক ট্যাব"
                   className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full font-bold transition-all duration-300 text-xs sm:text-[13px] tracking-wide cursor-pointer flex-shrink-0 ${
                     activeView === 'bookmarks' 
@@ -312,7 +379,7 @@ export default function App() {
                 >
                   <Star className="w-3.5 h-3.5" />
                   <span>বুকমার্ক</span>
-                </button>
+                </a>
               </div>
             </div>
 
@@ -489,7 +556,7 @@ export default function App() {
             bookmarkedActions={bookmarkedActions}
             onToggleDuaBookmark={toggleDuaBookmark}
             onToggleActionBookmark={toggleActionBookmark}
-            onNavigateToGuide={() => { setActiveView('guide'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            onNavigateToGuide={() => navigateToView('guide')}
           />
         </Suspense>
       )}
@@ -498,7 +565,7 @@ export default function App() {
       <footer className="border-t border-[#1b4854] px-8 md:px-12 py-14 bg-[#0c232a] text-[#f0f7f8] max-w-7xl mx-auto transition-colors duration-300">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
           <div>
-            <div className="text-3xl sm:text-4xl font-serif text-[#deb37d] mb-2 font-bold">৪৮০০+</div>
+            <div className="text-3xl sm:text-4xl font-serif text-[#deb37d] mb-2 font-bold">৫২৭৫+</div>
             <div className="text-[11px] uppercase tracking-widest text-[#a3c7cf] font-bold leading-relaxed">
               প্রামাণ্য ফতোয়া<br/>Authentic Fatwas
             </div>
