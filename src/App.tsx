@@ -10,6 +10,12 @@ import {
   updateDocumentSeo,
 } from './utils/routes';
 
+declare const __FATWA_COUNT__: number;
+const toBengaliDigits = (num: number): string => {
+  const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+  return String(num).replace(/\d/g, (d) => bn[parseInt(d, 10)] ?? d);
+};
+
 // Lazy loaded views to reduce initial bundle and unused JS
 const HajjMap = lazy(() => import('./components/HajjMap').then(m => ({ default: m.HajjMap })));
 const ArticleView = lazy(() => import('./components/ArticleView').then(m => ({ default: m.ArticleView })));
@@ -565,7 +571,7 @@ export default function App() {
       <footer className="border-t border-[#1b4854] px-8 md:px-12 py-14 bg-[#0c232a] text-[#f0f7f8] max-w-7xl mx-auto transition-colors duration-300">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
           <div>
-            <div className="text-3xl sm:text-4xl font-serif text-[#deb37d] mb-2 font-bold">৫২৭৫+</div>
+            <div className="text-3xl sm:text-4xl font-serif text-[#deb37d] mb-2 font-bold">{toBengaliDigits(__FATWA_COUNT__)}+</div>
             <div className="text-[11px] uppercase tracking-widest text-[#a3c7cf] font-bold leading-relaxed">
               প্রামাণ্য ফতোয়া<br/>Authentic Fatwas
             </div>

@@ -23,10 +23,14 @@ interface Fatwa {
 
 const CATEGORY_META = CATEGORY_META_MAP;
 
+declare const __FATWA_COUNT__: number;
+
 const toBengaliNumber = (num: number): string => {
   const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
   return num.toString().split('').map(d => bnDigits[parseInt(d, 10)] ?? d).join('');
 };
+
+const TOTAL_FATWA_COUNT_BN = toBengaliNumber(__FATWA_COUNT__);
 
 const normalizeFatwa = (f: Fatwa): Fatwa => {
   let cat = (f.Category || 'বিবিধ (অন্যান্য)').trim();
@@ -615,7 +619,7 @@ export const FatwaView: React.FC = () => {
           <div className="flex items-center gap-3 self-start md:self-auto bg-[#0a1e24]/75 backdrop-blur-md border border-[#205260]/60 px-5 py-3.5 rounded-xl shadow-inner">
             <div className="text-right">
               <span className="block text-2xl font-bold font-serif text-[#deb37d] leading-none">
-                {isLoading || !isFullDbLoaded ? '৫২৭৫' : toBengaliNumber(fatwas.length)}
+                {isLoading || !isFullDbLoaded ? TOTAL_FATWA_COUNT_BN : toBengaliNumber(fatwas.length)}
               </span>
               <span className="text-[11px] text-[#d5eaf0] font-medium">সর্বমোট ফতোয়া</span>
             </div>
@@ -681,7 +685,7 @@ export const FatwaView: React.FC = () => {
                 সকল ফতোয়া
               </h3>
               <p className={`text-[11px] mt-1 font-medium ${selectedCategory === 'All' ? 'text-[#cde5ea]' : 'text-gray-600 dark:text-white/60'}`}>
-                {isLoading ? '৫২৭৫ টি ফতোয়া' : `${toBengaliNumber(fatwas.length)} টি ফতোয়া`}
+                {isLoading ? `${TOTAL_FATWA_COUNT_BN} টি ফতোয়া` : `${toBengaliNumber(fatwas.length)} টি ফতোয়া`}
               </p>
             </div>
           </a>
@@ -826,7 +830,7 @@ export const FatwaView: React.FC = () => {
                 onChange={(e) => selectCategory(e.target.value)}
                 aria-label="ক্যাটাগরি নির্বাচন করুন"
               >
-                <option value="All">সব ক্যাটাগরি ({isLoading ? '৫২৭৫' : toBengaliNumber(fatwas.length)})</option>
+                <option value="All">সব ক্যাটাগরি ({isLoading ? TOTAL_FATWA_COUNT_BN : toBengaliNumber(fatwas.length)})</option>
                 {categories.filter(c => c !== 'All').map(cat => (
                   <option key={cat} value={cat}>
                     {cat} ({isLoading ? '--' : toBengaliNumber(categoryCounts[cat] || 0)})
@@ -929,7 +933,7 @@ export const FatwaView: React.FC = () => {
                 onClick={resetAllFilters}
                 className="px-6 py-3 bg-[#123944] hover:bg-[#194e5c] text-white rounded-xl text-sm font-bold transition-colors cursor-pointer shadow-sm"
               >
-                সকল ৫,২৭৫টি ফতোয়া ব্রাউজ করুন
+                সকল {TOTAL_FATWA_COUNT_BN}টি ফতোয়া ব্রাউজ করুন
               </button>
             </div>
           )}

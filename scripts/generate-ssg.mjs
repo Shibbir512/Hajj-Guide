@@ -86,6 +86,23 @@ function truncateWords(str, maxLen) {
   return cut.replace(/[।,;:\-–—]+$/g, '').trim() + '...';
 }
 
+/**
+ * Clean sentence-first headline for anchor text in noscript lists (avoids ugly `...` mid-sentence truncation).
+ */
+function cleanAnchorText(str, maxLen = 140) {
+  const clean = String(str || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  // Prefer ending at a complete sentence boundary (`।` or `?`) within maxLen
+  const sliced = clean.slice(0, maxLen);
+  const lastDanda = Math.max(sliced.lastIndexOf('।'), sliced.lastIndexOf('?'));
+  if (lastDanda >= 35) {
+    return sliced.slice(0, lastDanda + 1).trim();
+  }
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cut = lastSpace > 30 ? sliced.slice(0, lastSpace) : sliced;
+  return cut.replace(/[।,;:\-–—]+$/g, '').trim();
+}
+
 function extractFatwaId(link) {
   const parts = String(link || '')
     .split('/')
@@ -200,15 +217,23 @@ async function main() {
 
   const sitemapUrls = [];
 
+  // Compute stable global latest lastmod from actual fatwa dates
+  const latestLastmod = normalizedItems.reduce(
+    (maxDate, item) => (item.lastmod > maxDate ? item.lastmod : maxDate),
+    COLLECTION_LASTMOD
+  );
+
   // 1. Update Homepage (dist/index.html)
   const homeCategoryLinks = CATEGORY_LIST.map((cat) => {
     const count = byCategory.get(cat.name)?.length || 0;
     return `<li><a href="/category/${cat.slug}/">${escapeAttr(cat.name)} (${toBengaliNumber(count)} টি ফতোয়া)</a></li>`;
   }).join('');
 
-  const featuredFatwaLinks = normalizedItems
-    .slice(0, 30)
-    .map((f) => `<li><a href="/fatwa/${f.id}/">${escapeAttr(truncateWords(f.questionText, 110))}</a></li>`)
+  // Show the LATEST 30 fatwas (newest-first) so crawlers discover new fatwas immediately from homepage
+  const featuredFatwaLinks = [...normalizedItems]
+    .slice(-30)
+    .reverse()
+    .map((f) => `<li><a href="/fatwa/${f.id}/">${escapeAttr(cleanAnchorText(f.questionText, 160))}</a></li>`)
     .join('');
 
   const homeNoscript = `
@@ -217,15 +242,31 @@ async function main() {
       <p>মাসিক আল কাউসারের ${toBengaliNumber(normalizedItems.length)}টি নির্বাচিত জীবনঘনিষ্ঠ ফতোয়া ও প্রামাণ্য শরয়ী সমাধান।</p>
       <h2>বিষয়ভিত্তিক ক্যাটাগরিসমূহ:</h2>
       <ul>${homeCategoryLinks}</ul>
-      <h2>নির্বাচিত ফতোয়া ও প্রশ্নোত্তর:</h2>
+      <h2>সর্বশেষ ফতোয়া ও প্রশ্নোত্তর:</h2>
       <ul>${featuredFatwaLinks}</ul>
     </div>
   `;
 
-  let updatedHomeHtml = template.replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript>${homeNoscript}</noscript>`);
+  // Inject dateModified into homepage WebSite JSON-LD while keeping WebSite + ItemList intact
+  let updatedHomeHtml = template.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (full, rawJson) => {
+    try {
+      const parsed = JSON.parse(rawJson);
+      if (Array.isArray(parsed['@graph'])) {
+        for (const node of parsed['@graph']) {
+          if (node['@type'] === 'WebSite') {
+            node.dateModified = latestLastmod;
+          }
+        }
+      }
+      return `<script type="application/ld+json">${safeJsonLd(parsed)}</script>`;
+    } catch {
+      return full;
+    }
+  });
+  updatedHomeHtml = updatedHomeHtml.replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript>${homeNoscript}</noscript>`);
   updatedHomeHtml = updatedHomeHtml.replace('<!-- SSG_PRELOAD -->', () => '');
   fs.writeFileSync(TEMPLATE_PATH, updatedHomeHtml, 'utf-8');
-  sitemapUrls.push({ loc: `${SITE_URL}/`, lastmod: COLLECTION_LASTMOD, priority: '1.0', changefreq: 'weekly' });
+  sitemapUrls.push({ loc: `${SITE_URL}/`, lastmod: latestLastmod, priority: '1.0', changefreq: 'weekly' });
 
   // 2. Static utility views (/guide/, /articles/, /bookmarks/)
   const staticPages = [
@@ -280,8 +321,14 @@ async function main() {
       155
     );
 
-    const linksHtml = items
-      .map((f) => `<li><a href="/fatwa/${f.id}/">${escapeAttr(truncateWords(f.questionText, 140))}</a></li>`)
+    const catLastmod = items.reduce(
+      (maxDate, item) => (item.lastmod > maxDate ? item.lastmod : maxDate),
+      COLLECTION_LASTMOD
+    );
+
+    const linksHtml = [...items]
+      .reverse()
+      .map((f) => `<li><a href="/fatwa/${f.id}/">${escapeAttr(cleanAnchorText(f.questionText, 160))}</a></li>`)
       .join('\n');
 
     const jsonLd = {
@@ -294,6 +341,7 @@ async function main() {
           name: title,
           description,
           inLanguage: 'bn',
+          dateModified: catLastmod,
         },
         {
           '@type': 'BreadcrumbList',
@@ -322,7 +370,7 @@ async function main() {
       noscriptBody,
     });
     fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf-8');
-    sitemapUrls.push({ loc: canonical, lastmod: COLLECTION_LASTMOD, priority: '0.9', changefreq: 'weekly' });
+    sitemapUrls.push({ loc: canonical, lastmod: catLastmod, priority: '0.9', changefreq: 'weekly' });
   }
 
   // 4. Generate 5,275 Individual Fatwa Pages (dist/fatwa/<id>/index.html)
@@ -344,11 +392,13 @@ async function main() {
       '@type': 'Question',
       name: truncateWords(f.questionText, 120),
       text: f.questionText,
+      dateCreated: f.lastmod,
       answerCount: 1,
       acceptedAnswer: {
         '@type': 'Answer',
         text: truncateWords(f.answerText, 1500),
         url: canonical,
+        dateCreated: f.lastmod,
       },
     };
 
@@ -357,6 +407,8 @@ async function main() {
       '@id': canonical,
       url: canonical,
       inLanguage: 'bn',
+      datePublished: f.lastmod,
+      dateModified: f.lastmod,
       mainEntity: qaMainEntity,
     };
     if (f.Link) {
@@ -390,7 +442,7 @@ async function main() {
     }
 
     const relatedHtml = related
-      .map((r) => `<li><a href="/fatwa/${r.id}/">${escapeAttr(truncateWords(r.questionText, 100))}</a></li>`)
+      .map((r) => `<li><a href="/fatwa/${r.id}/">${escapeAttr(cleanAnchorText(r.questionText, 120))}</a></li>`)
       .join('');
 
     const noscriptBody = `
