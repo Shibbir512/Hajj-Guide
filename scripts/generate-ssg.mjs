@@ -24,7 +24,7 @@ const CATEGORY_LIST = [
   { slug: 'miscellaneous', name: 'বিবিধ (অন্যান্য)', description: 'সমসাময়িক বিষয় ও বিবিধ শরয়ী জিজ্ঞাসা' },
   { slug: 'halal-haram', name: 'হালাল-হারাম ও অন্যান্য', description: 'খাবার, পোশাক ও হালাল উপার্জন বিষয়ক বিধান' },
   { slug: 'inheritance', name: 'মিরাস ও বণ্টন', description: 'উত্তরাধিকার সম্পত্তি ও ফারায়েজ বণ্টন' },
-  { slug: 'dua-amal', name: 'দোয়া ও আমল', description: 'মাসনূন দোয়া, জিকির ও ফজিলতপূর্ণ আমল' },
+  { slug: 'dua-amal', name: 'দোয়া ও আমল', description: 'মাসনূন দোয়া, জিকির ও ফজিলতপূর্ণ আমল' },
   { slug: 'adab-akhlaq', name: 'আদব ও আখলাক', description: 'ইসলামী শিষ্টাচার, সালাম ও নৈতিক আচরণ' },
   { slug: 'history-seerah', name: 'ইতিহাস ও সীরাত', description: 'নবী-রাসূল ও ঐতিহাসিক ঘটনা বিষয়ক আলোচনা' },
   { slug: 'iman-aqeedah', name: 'ঈমান ও আকীদা', description: 'তাওহীদ, রিসালাত, আকীদা ও বিশ্বাস বিষয়ক ফতোয়া' },

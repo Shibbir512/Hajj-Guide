@@ -22,7 +22,7 @@ export const CATEGORY_SEO_LIST: CategorySeoMeta[] = [
   { slug: 'miscellaneous', name: 'বিবিধ (অন্যান্য)', icon: '📚', description: 'সমসাময়িক বিষয় ও বিবিধ জিজ্ঞাসা' },
   { slug: 'halal-haram', name: 'হালাল-হারাম ও অন্যান্য', icon: '⚖️', description: 'খাবার, পোশাক ও হালাল উপার্জন' },
   { slug: 'inheritance', name: 'মিরাস ও বণ্টন', icon: '📜', description: 'উত্তরাধিকার সম্পত্তি ও ফারায়েজ' },
-  { slug: 'dua-amal', name: 'দোয়া ও আমল', icon: '🤲', description: 'মাসনূন দোয়া, জিকির ও ফজিলত' },
+  { slug: 'dua-amal', name: 'দোয়া ও আমল', icon: '🤲', description: 'মাসনূন দোয়া, জিকির ও ফজিলত' },
   { slug: 'adab-akhlaq', name: 'আদব ও আখলাক', icon: '🌸', description: 'ইসলামী শিষ্টাচার ও নৈতিক আচরণ' },
   { slug: 'history-seerah', name: 'ইতিহাস ও সীরাত', icon: '📖', description: 'নবী-রাসূল ও ঐতিহাসিক ঘটনা' },
   { slug: 'iman-aqeedah', name: 'ঈমান ও আকীদা', icon: '✨', description: 'তাওহীদ, রিসালাত, আকীদা ও বিশ্বাস' },
