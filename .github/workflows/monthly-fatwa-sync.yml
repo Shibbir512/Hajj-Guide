@@ -1,0 +1,98 @@
+name: Monthly Alkawsar Fatwa Sync
+
+on:
+  schedule:
+    # 5th and 15th of every month at 04:00 UTC (10:00 AM Asia/Dhaka)
+    - cron: '0 4 5,15 * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run in dry-run mode (no PR or live data update)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      months:
+        description: 'Number of latest archive months to check'
+        required: false
+        default: '2'
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-fatwas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Python dependencies
+        run: pip install -r scripts/pipeline/requirements.txt
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Run monthly fatwa sync pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          MONTHS="${{ github.event.inputs.months || '2' }}"
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python scripts/pipeline/sync_monthly_fatwas.py --dry-run --months "$MONTHS"
+          else
+            python scripts/pipeline/sync_monthly_fatwas.py --apply --months "$MONTHS"
+          fi
+
+      - name: Check if fatwas_data.json changed
+        id: changes
+        run: |
+          if git diff --quiet src/data/fatwas_data.json; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lint & Build SSG (only when new fatwas were added)
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Count new fatwas & prepare PR title
+        if: steps.changes.outputs.has_changes == 'true'
+        id: meta
+        run: |
+          MONTH_LABEL=$(date -u +"%Y-%m")
+          ADDED=$(python -c "import re; t=open('scripts/pipeline/last_sync_summary.md', encoding='utf-8').read(); m=re.search(r'New fatwas found:\*\* \`(\d+)\`', t); print(m.group(1) if m else '0')")
+          echo "title=Monthly Fatwa Sync (${MONTH_LABEL}): +${ADDED} new fatwas" >> "$GITHUB_OUTPUT"
+          echo "branch=sync/fatwas-${MONTH_LABEL}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Open Pull Request for review
+        if: steps.changes.outputs.has_changes == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: ${{ steps.meta.outputs.title }}
+          branch: ${{ steps.meta.outputs.branch }}
+          base: main
+          title: ${{ steps.meta.outputs.title }}
+          body-path: scripts/pipeline/last_sync_summary.md
+          labels: automated-sync,fatwa-data
+          add-paths: |
+            src/data/fatwas_data.json
+            public/sitemap.xml

@@ -10,3 +10,6 @@ coverage/
 old_fatwaview*.txt
 resolve.js
 resolve_conflicts.py
+scripts/audit/
+*backup-phase-*.json
+scripts/pipeline/last_sync_summary.md
