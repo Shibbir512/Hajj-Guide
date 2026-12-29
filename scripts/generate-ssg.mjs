@@ -10,24 +10,25 @@ const DATA_PATH = path.join(ROOT_DIR, 'src', 'data', 'fatwas_data.json');
 const TEMPLATE_PATH = path.join(DIST_DIR, 'index.html');
 
 const SITE_URL = 'https://fatwa-alkawsar.netlify.app';
-const TODAY = new Date().toISOString().slice(0, 10);
+// Stable date for static/collection pages (only bump when taxonomy/content schema changes)
+const COLLECTION_LASTMOD = '2026-12-29';
 
 const CATEGORY_LIST = [
-  { slug: 'namaz', name: 'নামায', description: 'ফরজ, জামাত, কসর, মুসাফির ও জানাযা সংক্রান্ত ফতোয়া' },
-  { slug: 'business-transactions', name: 'ব্যবসা ও লেনদেন', description: 'বেচাকেনা, চুক্তি, চাকরি ও ঋণ সংক্রান্ত ফতোয়া' },
-  { slug: 'purity', name: 'পবিত্রতা', description: 'ওযু, গোসল, তায়াম্মুম ও তাহারাত বিষয়ক ফতোয়া' },
-  { slug: 'marriage-divorce', name: 'বিবাহ ও তালাক', description: 'নিকাহ, দেনমোহর, ভরণপোষণ ও দাম্পত্য মাসায়েল' },
-  { slug: 'zakat-charity', name: 'যাকাত ও দান', description: 'নিসাব, সদকাতুল ফিতর ও নফল সদকা সংক্রান্ত ফতোয়া' },
-  { slug: 'hajj-umrah', name: 'হজ্ব ও ওমরাহ', description: 'ইহরাম, তাওয়াফ, সায়ী ও যিয়ারত বিষয়ক ফতোয়া' },
-  { slug: 'roza-fasting', name: 'রোজা', description: 'সিয়াম, সেহরি, ইফতার ও তারাবীহ বিষয়ক ফতোয়া' },
-  { slug: 'qurbani-aqiqah', name: 'কুরবানী ও আকীকা', description: 'পশু নির্বাচন, জবাই ও গোশত বণ্টন বিষয়ক মাসায়েল' },
-  { slug: 'miscellaneous', name: 'বিবিধ (অন্যান্য)', description: 'সমসাময়িক বিষয় ও বিবিধ শরয়ী জিজ্ঞাসা' },
-  { slug: 'halal-haram', name: 'হালাল-হারাম ও অন্যান্য', description: 'খাবার, পোশাক ও হালাল উপার্জন বিষয়ক বিধান' },
+  { slug: 'namaz', name: 'নামায', description: 'ফরজ, জামাত, কসর, মুসাফির ও জানাযা সংক্রান্ত ফতোয়া' },
+  { slug: 'business-transactions', name: 'ব্যবসা ও লেনদেন', description: 'বেচাকেনা, চুক্তি, চাকরি ও ঋণ সংক্রান্ত ফতোয়া' },
+  { slug: 'purity', name: 'পবিত্রতা', description: 'ওযু, গোসল, তায়াম্মুম ও তাহারাত বিষয়ক ফতোয়া' },
+  { slug: 'marriage-divorce', name: 'বিবাহ ও তালাক', description: 'নিকাহ, দেনমোহর, ভরণপোষণ ও দাম্পত্য মাসায়েল' },
+  { slug: 'zakat-charity', name: 'যাকাত ও দান', description: 'নিসাব, সদকাতুল ফিতর ও নফল সদকা সংক্রান্ত ফতোয়া' },
+  { slug: 'hajj-umrah', name: 'হজ্ব ও ওমরাহ', description: 'ইহরাম, তাওয়াফ, সায়ী ও যিয়ারত বিষয়ক ফতোয়া' },
+  { slug: 'roza-fasting', name: 'রোজা', description: 'সিয়াম, সেহরি, ইফতার ও তারাবীহ বিষয়ক ফতোয়া' },
+  { slug: 'qurbani-aqiqah', name: 'কুরবানী ও আকীকা', description: 'পশু নির্বাচন, জবাই ও গোশত বণ্টন বিষয়ক মাসায়েল' },
+  { slug: 'miscellaneous', name: 'বিবিধ (অন্যান্য)', description: 'সমসাময়িক বিষয় ও বিবিধ শরয়ী জিজ্ঞাসা' },
+  { slug: 'halal-haram', name: 'হালাল-হারাম ও অন্যান্য', description: 'খাবার, পোশাক ও হালাল উপার্জন বিষয়ক বিধান' },
   { slug: 'inheritance', name: 'মিরাস ও বণ্টন', description: 'উত্তরাধিকার সম্পত্তি ও ফারায়েজ বণ্টন' },
-  { slug: 'dua-amal', name: 'দোয়া ও আমল', description: 'মাসনূন দোয়া, জিকির ও ফজিলতপূর্ণ আমল' },
+  { slug: 'dua-amal', name: 'দোয়া ও আমল', description: 'মাসনূন দোয়া, জিকির ও ফজিলতপূর্ণ আমল' },
   { slug: 'adab-akhlaq', name: 'আদব ও আখলাক', description: 'ইসলামী শিষ্টাচার, সালাম ও নৈতিক আচরণ' },
-  { slug: 'history-seerah', name: 'ইতিহাস ও সীরাত', description: 'নবী-রাসূল ও ঐতিহাসিক ঘটনা বিষয়ক আলোচনা' },
-  { slug: 'iman-aqeedah', name: 'ঈমান ও আকীদা', description: 'তাওহীদ, রিসালাত, আকীদা ও বিশ্বাস বিষয়ক ফতোয়া' },
+  { slug: 'history-seerah', name: 'ইতিহাস ও সীরাত', description: 'নবী-রাসূল ও ঐতিহাসিক ঘটনা বিষয়ক আলোচনা' },
+  { slug: 'iman-aqeedah', name: 'ঈমান ও আকীদা', description: 'তাওহীদ, রিসালাত, আকীদা ও বিশ্বাস বিষয়ক ফতোয়া' },
 ];
 
 const CATEGORY_TO_SLUG = new Map(CATEGORY_LIST.map((c) => [c.name, c.slug]));
@@ -73,9 +74,16 @@ function safeJsonLd(obj) {
   return JSON.stringify(obj).replace(/</g, '\\u003c');
 }
 
-function truncate(str, maxLen) {
-  if (str.length <= maxLen) return str;
-  return str.slice(0, maxLen - 3).trim() + '...';
+/**
+ * Word-boundary truncation so Bengali titles/descriptions never cut mid-word.
+ */
+function truncateWords(str, maxLen) {
+  const clean = String(str || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cut = lastSpace > Math.floor(maxLen * 0.55) ? sliced.slice(0, lastSpace) : sliced;
+  return cut.replace(/[।,;:\-–—]+$/g, '').trim() + '...';
 }
 
 function extractFatwaId(link) {
@@ -83,6 +91,20 @@ function extractFatwaId(link) {
     .split('/')
     .filter(Boolean);
   return parts[parts.length - 1] || '';
+}
+
+/**
+ * Derive a stable YYYY-MM-01 lastmod date from each fatwa's Year/Month fields
+ * so rebuilds do not stamp today's date onto all 5,275 unchanged URLs.
+ */
+function deriveFatwaLastmod(yearRaw, monthRaw) {
+  const y = parseInt(String(yearRaw || '').trim(), 10);
+  const m = parseInt(String(monthRaw || '').trim(), 10);
+  if (Number.isFinite(y) && y >= 2000 && y <= 2030) {
+    const mm = Number.isFinite(m) && m >= 1 && m <= 12 ? String(m).padStart(2, '0') : '01';
+    return `${y}-${mm}-01`;
+  }
+  return COLLECTION_LASTMOD;
 }
 
 function buildPageHtml(template, {
@@ -143,6 +165,7 @@ async function main() {
   const rawData = JSON.parse(fs.readFileSync(DATA_PATH, 'utf-8'));
 
   const byCategory = new Map();
+  const byCatSub = new Map();
   for (const cat of CATEGORY_LIST) {
     byCategory.set(cat.name, []);
   }
@@ -163,10 +186,16 @@ async function main() {
       questionText,
       answerText,
       catSlug: CATEGORY_TO_SLUG.get(category) || 'miscellaneous',
+      lastmod: deriveFatwaLastmod(item.Year, item.Month),
     };
     normalizedItems.push(entry);
+
     if (!byCategory.has(category)) byCategory.set(category, []);
     byCategory.get(category).push(entry);
+
+    const csKey = `${category}|||${subcategory}`;
+    if (!byCatSub.has(csKey)) byCatSub.set(csKey, []);
+    byCatSub.get(csKey).push(entry);
   }
 
   const sitemapUrls = [];
@@ -174,21 +203,21 @@ async function main() {
   // 1. Update Homepage (dist/index.html)
   const homeCategoryLinks = CATEGORY_LIST.map((cat) => {
     const count = byCategory.get(cat.name)?.length || 0;
-    return `<li><a href="/category/${cat.slug}/">${escapeAttr(cat.name)} (${toBengaliNumber(count)} টি ফতোয়া)</a></li>`;
+    return `<li><a href="/category/${cat.slug}/">${escapeAttr(cat.name)} (${toBengaliNumber(count)} টি ফতোয়া)</a></li>`;
   }).join('');
 
   const featuredFatwaLinks = normalizedItems
     .slice(0, 30)
-    .map((f) => `<li><a href="/fatwa/${f.id}/">${escapeAttr(truncate(f.questionText, 110))}</a></li>`)
+    .map((f) => `<li><a href="/fatwa/${f.id}/">${escapeAttr(truncateWords(f.questionText, 110))}</a></li>`)
     .join('');
 
   const homeNoscript = `
     <div class="noscript-container">
-      <h1>মাসিক আল কাউসারের ফতোয়া | বিষয়ভিত্তিক ফতোয়া ও মাসায়েল ভাণ্ডার</h1>
-      <p>মাসিক আল কাউসারের ${toBengaliNumber(normalizedItems.length)}টি নির্বাচিত জীবনঘনিষ্ঠ ফতোয়া ও প্রামাণ্য শরয়ী সমাধান।</p>
-      <h2>বিষয়ভিত্তিক ক্যাটাগরিসমূহ:</h2>
+      <h1>মাসিক আল কাউসারের ফতোয়া | বিষয়ভিত্তিক ফতোয়া ও মাসায়েল ভাণ্ডার</h1>
+      <p>মাসিক আল কাউসারের ${toBengaliNumber(normalizedItems.length)}টি নির্বাচিত জীবনঘনিষ্ঠ ফতোয়া ও প্রামাণ্য শরয়ী সমাধান।</p>
+      <h2>বিষয়ভিত্তিক ক্যাটাগরিসমূহ:</h2>
       <ul>${homeCategoryLinks}</ul>
-      <h2>নির্বাচিত ফতোয়া ও প্রশ্নোত্তর:</h2>
+      <h2>নির্বাচিত ফতোয়া ও প্রশ্নোত্তর:</h2>
       <ul>${featuredFatwaLinks}</ul>
     </div>
   `;
@@ -196,28 +225,28 @@ async function main() {
   let updatedHomeHtml = template.replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript>${homeNoscript}</noscript>`);
   updatedHomeHtml = updatedHomeHtml.replace('<!-- SSG_PRELOAD -->', () => '');
   fs.writeFileSync(TEMPLATE_PATH, updatedHomeHtml, 'utf-8');
-  sitemapUrls.push({ loc: `${SITE_URL}/`, priority: '1.0', changefreq: 'weekly' });
+  sitemapUrls.push({ loc: `${SITE_URL}/`, lastmod: COLLECTION_LASTMOD, priority: '1.0', changefreq: 'weekly' });
 
   // 2. Static utility views (/guide/, /articles/, /bookmarks/)
   const staticPages = [
     {
       path: 'guide',
-      title: 'সহজ হজ্জ গাইড ও ইন্টারেক্টিভ ম্যাপ | মাসিক আল কাউসারের ফতোয়া',
-      description: 'হজ্জ ও ওমরাহর বিস্তারিত নিয়মকানুন, মিনা-আরাফাহ-মুযদালিফার আমল, দোয়া ও ইন্টারেক্টিভ হজ্জ ম্যাপ।',
+      title: 'সহজ হজ্জ গাইড ও ইন্টারেক্টিভ ম্যাপ | আলকাউসার ফতোয়া',
+      description: 'হজ্জ ও ওমরাহর বিস্তারিত নিয়মকানুন, মিনা-আরাফাহ-মুযদালিফার আমল, দোয়া ও ইন্টারেক্টিভ হজ্জ ম্যাপ।',
       h1: 'সহজ হজ্জ গাইড (৮-১৩ জিলহজ)',
       inSitemap: true,
     },
     {
       path: 'articles',
-      title: 'ইসলামিক প্রবন্ধ ও নিবন্ধসমূহ | মাসিক আল কাউসারের ফতোয়া',
-      description: 'হজ্জ, ওমরাহ ও সমসাময়িক ইসলামিক বিষয়াবলী নিয়ে প্রামাণ্য প্রবন্ধ ও নিবন্ধসমূহ।',
+      title: 'ইসলামিক প্রবন্ধ ও নিবন্ধসমূহ | আলকাউসার ফতোয়া',
+      description: 'হজ্জ, ওমরাহ ও সমসাময়িক ইসলামিক বিষয়বলী নিয়ে প্রামাণ্য প্রবন্ধ ও নিবন্ধসমূহ।',
       h1: 'ইসলামিক প্রবন্ধ ও নিবন্ধসমূহ',
       inSitemap: true,
     },
     {
       path: 'bookmarks',
-      title: 'সংরক্ষিত বুকমার্ক | মাসিক আল কাউসারের ফতোয়া',
-      description: 'আপনার বুকমার্ক করা মাসনূন দোয়া ও গুরুত্বপূর্ণ আমলসমূহের তালিকা।',
+      title: 'সংরক্ষিত বুকমার্ক | আলকাউসার ফতোয়া',
+      description: 'আপনার বুকমার্ক করা মাসনূন দোয়া ও গুরুত্বপূর্ণ আমলসমূহের তালিকা।',
       h1: 'সংরক্ষিত বুকমার্কসমূহ',
       inSitemap: false,
     },
@@ -231,11 +260,11 @@ async function main() {
       title: sp.title,
       description: sp.description,
       canonicalUrl: canonical,
-      noscriptBody: `<div class="noscript-container"><h1>${escapeAttr(sp.h1)}</h1><p>${escapeAttr(sp.description)}</p><p><a href="/">ফতোয়া ও মাসায়েল হোমপেজ</a></p></div>`,
+      noscriptBody: `<div class="noscript-container"><h1>${escapeAttr(sp.h1)}</h1><p>${escapeAttr(sp.description)}</p><p><a href="/">ফতোয়া ও মাসায়েল হোমপেজ</a></p></div>`,
     });
     fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf-8');
     if (sp.inSitemap) {
-      sitemapUrls.push({ loc: canonical, priority: '0.8', changefreq: 'monthly' });
+      sitemapUrls.push({ loc: canonical, lastmod: COLLECTION_LASTMOD, priority: '0.8', changefreq: 'monthly' });
     }
   }
 
@@ -245,11 +274,14 @@ async function main() {
     const dir = path.join(DIST_DIR, 'category', cat.slug);
     fs.mkdirSync(dir, { recursive: true });
     const canonical = `${SITE_URL}/category/${cat.slug}/`;
-    const title = `${cat.name} বিষয়ক ফতোয়া ও মাসায়েল (${toBengaliNumber(items.length)} টি) | মাসিক আল কাউসারের ফতোয়া`;
-    const description = `${cat.name} সংক্রান্ত ${toBengaliNumber(items.length)}টি প্রামাণ্য শরয়ী ফতোয়া ও প্রশ্নোত্তর — ${cat.description}।`;
+    const title = `${cat.name} বিষয়ক ফতোয়া (${toBengaliNumber(items.length)} টি) | আলকাউসার ফতোয়া`;
+    const description = truncateWords(
+      `${cat.name} সংক্রান্ত ${toBengaliNumber(items.length)}টি প্রামাণ্য শরয়ী ফতোয়া ও প্রশ্নোত্তর — ${cat.description}।`,
+      155
+    );
 
     const linksHtml = items
-      .map((f) => `<li><a href="/fatwa/${f.id}/">${escapeAttr(truncate(f.questionText, 140))}</a></li>`)
+      .map((f) => `<li><a href="/fatwa/${f.id}/">${escapeAttr(truncateWords(f.questionText, 140))}</a></li>`)
       .join('\n');
 
     const jsonLd = {
@@ -261,7 +293,7 @@ async function main() {
           url: canonical,
           name: title,
           description,
-          inLanguage: 'bn-BD',
+          inLanguage: 'bn',
         },
         {
           '@type': 'BreadcrumbList',
@@ -275,8 +307,8 @@ async function main() {
 
     const noscriptBody = `
       <div class="noscript-container">
-        <nav aria-label="Breadcrumb"><a href="/">সকল ফতোয়া</a> &raquo; <span>${escapeAttr(cat.name)}</span></nav>
-        <h1>${escapeAttr(cat.name)} বিষয়ক ফতোয়া ও মাসায়েল (${toBengaliNumber(items.length)} টি)</h1>
+        <nav aria-label="Breadcrumb"><a href="/">সকল ফতোয়া</a> &raquo; <span>${escapeAttr(cat.name)}</span></nav>
+        <h1>${escapeAttr(cat.name)} বিষয়ক ফতোয়া ও মাসায়েল (${toBengaliNumber(items.length)} টি)</h1>
         <p>${escapeAttr(description)}</p>
         <ul>${linksHtml}</ul>
       </div>
@@ -290,7 +322,7 @@ async function main() {
       noscriptBody,
     });
     fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf-8');
-    sitemapUrls.push({ loc: canonical, priority: '0.9', changefreq: 'weekly' });
+    sitemapUrls.push({ loc: canonical, lastmod: COLLECTION_LASTMOD, priority: '0.9', changefreq: 'weekly' });
   }
 
   // 4. Generate 5,275 Individual Fatwa Pages (dist/fatwa/<id>/index.html)
@@ -303,45 +335,62 @@ async function main() {
     fs.mkdirSync(dir, { recursive: true });
 
     const canonical = `${SITE_URL}/fatwa/${f.id}/`;
-    const shortQ = truncate(f.questionText, 65);
-    const title = `${shortQ} | মাসিক আল কাউসারের ফতোয়া`;
-    const description = truncate(f.answerText || f.questionText, 155);
+    const categoryUrl = `${SITE_URL}/category/${f.catSlug}/`;
+    const shortQ = truncateWords(f.questionText, 60);
+    const title = `${shortQ} | আলকাউসার ফতোয়া`;
+    const description = truncateWords(f.answerText || f.questionText, 150);
+
+    const qaMainEntity = {
+      '@type': 'Question',
+      name: truncateWords(f.questionText, 120),
+      text: f.questionText,
+      answerCount: 1,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: truncateWords(f.answerText, 1500),
+        url: canonical,
+      },
+    };
+
+    const qaPage = {
+      '@type': 'QAPage',
+      '@id': canonical,
+      url: canonical,
+      inLanguage: 'bn',
+      mainEntity: qaMainEntity,
+    };
+    if (f.Link) {
+      qaPage.isBasedOn = f.Link;
+    }
 
     const jsonLd = {
       '@context': 'https://schema.org',
       '@graph': [
-        {
-          '@type': 'QAPage',
-          '@id': canonical,
-          url: canonical,
-          inLanguage: 'bn-BD',
-          mainEntity: {
-            '@type': 'Question',
-            name: truncate(f.questionText, 120),
-            text: f.questionText,
-            answerCount: 1,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: truncate(f.answerText, 1500),
-              url: canonical,
-            },
-          },
-        },
+        qaPage,
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'হোম', item: `${SITE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: f.Category, item: `${SITE_URL}/category/${f.catSlug}/` },
-            { '@type': 'ListItem', position: 3, name: `ফতোয়া #${f.id}`, item: canonical },
+            { '@type': 'ListItem', position: 2, name: f.Category, item: categoryUrl },
+            { '@type': 'ListItem', position: 3, name: f.Subcategory, item: categoryUrl },
+            { '@type': 'ListItem', position: 4, name: `ফতোয়া #${f.id}`, item: canonical },
           ],
         },
       ],
     };
 
-    const catItems = byCategory.get(f.Category) || [];
-    const related = catItems.filter((r) => r.id !== f.id).slice(0, 6);
+    // Prioritize related fatwas from the SAME (Category, Subcategory), then fill from same Category
+    const csKey = `${f.Category}|||${f.Subcategory}`;
+    const sameSub = (byCatSub.get(csKey) || []).filter((r) => r.id !== f.id);
+    let related = sameSub.slice(0, 6);
+    if (related.length < 6) {
+      const seenIds = new Set([f.id, ...related.map((r) => r.id)]);
+      const catFill = (byCategory.get(f.Category) || []).filter((r) => !seenIds.has(r.id));
+      related = related.concat(catFill.slice(0, 6 - related.length));
+    }
+
     const relatedHtml = related
-      .map((r) => `<li><a href="/fatwa/${r.id}/">${escapeAttr(truncate(r.questionText, 100))}</a></li>`)
+      .map((r) => `<li><a href="/fatwa/${r.id}/">${escapeAttr(truncateWords(r.questionText, 100))}</a></li>`)
       .join('');
 
     const noscriptBody = `
@@ -349,18 +398,19 @@ async function main() {
         <nav aria-label="Breadcrumb">
           <a href="/">হোম</a> &raquo;
           <a href="/category/${f.catSlug}/">${escapeAttr(f.Category)}</a> &raquo;
-          <span>ফতোয়া #${f.id}</span>
+          <span>${escapeAttr(f.Subcategory)}</span> &raquo;
+          <span>ফতোয়া #${f.id}</span>
         </nav>
         <article>
           <h1>${escapeAttr(f.questionText)}</h1>
-          <p><strong>ক্যাটাগরি:</strong> <a href="/category/${f.catSlug}/">${escapeAttr(f.Category)}</a> (${escapeAttr(f.Subcategory)})</p>
+          <p><strong>ক্যাটাগরি:</strong> <a href="/category/${f.catSlug}/">${escapeAttr(f.Category)}</a> &rsaquo; ${escapeAttr(f.Subcategory)}</p>
           <section>
             <h2>উত্তর:</h2>
             <div>${f.Answer}</div>
           </section>
-          ${f.Link ? `<p><a href="${escapeAttr(f.Link)}" rel="noopener noreferrer" target="_blank">মাসিক আল কাউসারে মূল ফতোয়া দেখুন</a></p>` : ''}
+          ${f.Link ? `<p><a href="${escapeAttr(f.Link)}" rel="noopener noreferrer" target="_blank">মাসিক আল কাউসারে মূল ফতোয়া দেখুন</a></p>` : ''}
         </article>
-        ${related.length ? `<aside><h2>একই বিষয়ের আরও ফতোয়া</h2><ul>${relatedHtml}</ul></aside>` : ''}
+        ${related.length ? `<aside><h2>আরও সম্পর্কিত ফতোয়া</h2><ul>${relatedHtml}</ul><p><a href="/category/${f.catSlug}/">এই ক্যাটাগরির সকল ফতোয়া দেখুন (${escapeAttr(f.Category)})</a></p></aside>` : ''}
       </div>
     `;
 
@@ -385,7 +435,7 @@ async function main() {
     });
 
     writePromises.push(fs.promises.writeFile(path.join(dir, 'index.html'), html, 'utf-8'));
-    sitemapUrls.push({ loc: canonical, priority: '0.8', changefreq: 'monthly' });
+    sitemapUrls.push({ loc: canonical, lastmod: f.lastmod, priority: '0.8', changefreq: 'monthly' });
 
     if (writePromises.length >= CONCURRENCY) {
       await Promise.all(writePromises.splice(0, writePromises.length));
@@ -399,7 +449,7 @@ async function main() {
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls
     .map(
       (u) =>
-        `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+        `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
     )
     .join('\n')}\n</urlset>\n`;
 

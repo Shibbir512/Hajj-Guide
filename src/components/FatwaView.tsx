@@ -258,14 +258,21 @@ export const FatwaView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const [fatwas, setFatwas] = useState<Fatwa[]>(() => (preloadedFatwa ? [preloadedFatwa] : []));
+  const [isFullDbLoaded, setIsFullDbLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(!preloadedFatwa);
+  const loadPromiseRef = useRef<Promise<void> | null>(null);
 
-  useEffect(() => {
-    import('../data/fatwas_data.json')
+  const ensureFullDatabaseLoaded = React.useCallback(() => {
+    if (isFullDbLoaded) return Promise.resolve();
+    if (loadPromiseRef.current) return loadPromiseRef.current;
+
+    setIsLoading(true);
+    const promise = import('../data/fatwas_data.json')
       .then((m) => {
         const rawData = m.default as Fatwa[];
         const normalized = rawData.map(normalizeFatwa);
         setFatwas(normalized);
+        setIsFullDbLoaded(true);
         setIsLoading(false);
 
         const route = parseCurrentRoute();
@@ -278,11 +285,25 @@ export const FatwaView: React.FC = () => {
       .catch((err) => {
         console.error('Failed to load fatwas data:', err);
         setIsLoading(false);
+        loadPromiseRef.current = null;
       });
-  }, []);
+
+    loadPromiseRef.current = promise;
+    return promise;
+  }, [isFullDbLoaded]);
+
+  useEffect(() => {
+    // Core Web Vitals optimization: on single-fatwa SSG pages with __PRELOADED_FATWA__,
+    // skip eagerly downloading the 13 MB dataset until the user searches, filters, or browses.
+    if (preloadedFatwa) {
+      return;
+    }
+    ensureFullDatabaseLoaded();
+  }, [preloadedFatwa, ensureFullDatabaseLoaded]);
 
   useEffect(() => {
     const handlePopState = () => {
+      ensureFullDatabaseLoaded();
       const route = parseCurrentRoute();
       if (route.fatwaId) {
         setDeepLinkScrolled(false);
@@ -302,7 +323,7 @@ export const FatwaView: React.FC = () => {
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [ensureFullDatabaseLoaded]);
 
 
   // Static category list to prevent layout shift during initial loading
@@ -320,12 +341,12 @@ export const FatwaView: React.FC = () => {
 
   // Unique sorted categories
   const categories = useMemo(() => {
-    if (fatwas.length === 0) {
+    if (fatwas.length === 0 || !isFullDbLoaded) {
       return ['All', ...DEFAULT_CATEGORIES];
     }
     const cats = Object.keys(categoryCounts).sort((a, b) => (categoryCounts[b] || 0) - (categoryCounts[a] || 0));
     return ['All', ...cats];
-  }, [categoryCounts, fatwas.length, DEFAULT_CATEGORIES]);
+  }, [categoryCounts, fatwas.length, isFullDbLoaded, DEFAULT_CATEGORIES]);
 
   // Subcategory counts for selected category
   const subcategoryCounts = useMemo(() => {
@@ -517,6 +538,7 @@ export const FatwaView: React.FC = () => {
   }, []);
 
   const selectCategory = (cat: string) => {
+    ensureFullDatabaseLoaded();
     setSelectedCategory(cat);
     setSelectedSubcategory('All');
     setCurrentPage(1);
@@ -533,8 +555,8 @@ export const FatwaView: React.FC = () => {
       } else {
         const meta = CATEGORY_META[cat];
         updateDocumentSeo(
-          `${cat} বিষয়ক ফতোয়া ও মাসায়েল | মাসিক আল কাউসারের ফতোয়া`,
-          `${cat} সংক্রান্ত প্রামাণ্য ফতোয়া ও প্রশ্নোত্তর — ${meta?.description || 'মাসিক আল কাউসারের শরয়ী সমাধান'}।`,
+          `${cat} বিষয়ক ফতোয়া ও মাসায়েল | মাসিক আল কাউসারের ফতোয়া`,
+          `${cat} সংক্রান্ত প্রামাণ্য ফতোয়া ও প্রশ্নোত্তর — ${meta?.description || 'মাসিক আল কাউসারের শরয়ী সমাধান'}।`,
           catPath
         );
       }
@@ -546,6 +568,7 @@ export const FatwaView: React.FC = () => {
   };
 
   const resetAllFilters = () => {
+    ensureFullDatabaseLoaded();
     setSearchInput('');
     setSearchTerm('');
     setSelectedCategory('All');
@@ -592,7 +615,7 @@ export const FatwaView: React.FC = () => {
           <div className="flex items-center gap-3 self-start md:self-auto bg-[#0a1e24]/75 backdrop-blur-md border border-[#205260]/60 px-5 py-3.5 rounded-xl shadow-inner">
             <div className="text-right">
               <span className="block text-2xl font-bold font-serif text-[#deb37d] leading-none">
-                {isLoading ? '৫২৭৫' : toBengaliNumber(fatwas.length)}
+                {isLoading || !isFullDbLoaded ? '৫২৭৫' : toBengaliNumber(fatwas.length)}
               </span>
               <span className="text-[11px] text-[#d5eaf0] font-medium">সর্বমোট ফতোয়া</span>
             </div>
@@ -760,9 +783,14 @@ export const FatwaView: React.FC = () => {
               aria-label="ফতোয়া বা মাসআলা অনুসন্ধান করুন"
               className="w-full pl-4 pr-14 py-3 bg-slate-50 dark:bg-[#08171c] border-2 border-black/10 dark:border-[#1c434f] rounded-lg focus:border-[#205e70] dark:focus:border-[#2b7284] focus:ring-4 focus:ring-[#205e70]/20 outline-none text-gray-900 dark:text-white transition-all shadow-sm"
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onFocus={() => ensureFullDatabaseLoaded()}
+              onChange={(e) => {
+                ensureFullDatabaseLoaded();
+                setSearchInput(e.target.value);
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
+                  ensureFullDatabaseLoaded();
                   startTransition(() => {
                     setSearchTerm(searchInput);
                     setCurrentPage(1);
@@ -773,6 +801,7 @@ export const FatwaView: React.FC = () => {
             />
             <button 
               onClick={() => {
+                ensureFullDatabaseLoaded();
                 startTransition(() => {
                   setSearchTerm(searchInput);
                   setCurrentPage(1);
@@ -894,6 +923,17 @@ export const FatwaView: React.FC = () => {
             ))
           )}
           
+          {!isLoading && preloadedFatwa && !isFullDbLoaded && (
+            <div className="pt-4 text-center">
+              <button
+                onClick={resetAllFilters}
+                className="px-6 py-3 bg-[#123944] hover:bg-[#194e5c] text-white rounded-xl text-sm font-bold transition-colors cursor-pointer shadow-sm"
+              >
+                সকল ৫,২৭৫টি ফতোয়া ব্রাউজ করুন
+              </button>
+            </div>
+          )}
+
           {!isLoading && currentFatwas.length === 0 && (
             <div className="text-center py-20 bg-white dark:bg-[#0c2027] border border-black/10 dark:border-[#1c434f] rounded-xl">
               <BookOpen className="w-12 h-12 text-gray-300 dark:text-white/20 mx-auto mb-4" />
