@@ -1,36 +1,176 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400..800&display=swap');
-@import url('https://fonts.cdnfonts.com/css/google-sans');
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: "Google Sans", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Google Sans", "Noto Sans Bengali", ui-serif, Georgia, serif;
+  --font-sans: "Noto Sans Bengali", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Sans Bengali", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-arabic: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+
+  /* Reference-based Islamic Editorial Palette */
+  --color-pale-blue: #E5F0F2;
+  --color-canvas-white: #FFFFFF;
+  --color-teal-primary: #176D76;
+  --color-teal-deep: #12545D;
+  --color-olive: #A2A044;
+  --color-ink-dark: #273D40;
+  --color-ink-muted: #657879;
+  --color-border-soft: #E7E9E2;
+  --color-surface-soft: #F4F5F1;
 }
 
 html {
   scroll-behavior: smooth;
-  font-family: "Google Sans", "Noto Sans Bengali", sans-serif;
-  font-stretch: condensed;
+  font-family: "Noto Sans Bengali", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
+body {
+  background-color: #FFFFFF;
+  color: #273D40;
+  line-height: 1.75;
+}
+
+.dark body {
+  background-color: #0B1B1D;
+  color: #EAF3F4;
+}
+
+/* Soft editorial pill & card elevation */
+.editorial-shadow {
+  box-shadow: 0 18px 45px -18px rgba(18, 84, 93, 0.16), 0 2px 8px rgba(39, 61, 64, 0.04);
+}
+
+.search-shadow {
+  box-shadow: 0 14px 36px -12px rgba(23, 109, 118, 0.18), 0 2px 6px rgba(39, 61, 64, 0.05);
+}
+
+.floating-pill {
+  background-color: #FFFFFF;
+  border: 1px solid #E7E9E2;
+  box-shadow: 0 12px 30px -10px rgba(18, 84, 93, 0.18);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.floating-pill:hover {
+  transform: translateY(-2px);
+  border-color: #176D76;
+  box-shadow: 0 16px 34px -10px rgba(23, 109, 118, 0.24);
+}
+
+.dark .floating-pill {
+  background-color: #112A2E;
+  border-color: #1F494F;
+  color: #EAF3F4;
+}
+
+/* Accessible focus rings */
+:focus-visible {
+  outline: 2.5px solid #176D76;
+  outline-offset: 2px;
+}
+
+.dark :focus-visible {
+  outline-color: #7AD1DA;
+}
+
+/* Blend pure-white studio image seamlessly over pale-blue/white transition */
+.blend-multiply-clean {
+  mix-blend-mode: multiply;
+}
+
+.dark .blend-multiply-clean {
+  mix-blend-mode: normal;
+  border-radius: 16px;
+}
+
+/* Large, refined Arabic typography using Amiri */
+.arabic-text {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 1.85rem;
+  line-height: 2.25;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+@media (min-width: 640px) {
+  .arabic-text {
+    font-size: 2rem;
+    line-height: 2.3;
+  }
+}
+
+.arabic-callout {
+  background-color: #F4F8F9;
+  border-right: 4px solid #176D76;
+  border-radius: 12px 0 0 12px;
+  padding: 18px 20px;
+  margin: 16px 0;
+  text-align: right;
+  direction: rtl;
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 1.8rem;
+  line-height: 2.25;
+  color: #12545D;
+}
+
+.dark .arabic-callout {
+  background-color: #102A2E;
+  border-right-color: #7AD1DA;
+  color: #E5F0F2;
+}
+
+/* Inline Arabic runs inside Bengali fatwa answers & questions */
+.fatwa-arabic {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 1.5em;
+  line-height: 2.1;
+  color: #12545D;
+  background-color: #EBF3F4;
+  border-bottom: 1.5px solid rgba(162, 160, 68, 0.45);
+  border-radius: 6px;
+  font-weight: 400;
+  direction: rtl;
+  unicode-bidi: isolate;
+  display: inline;
+  padding: 1px 6px 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.dark .fatwa-arabic {
+  color: #A6E3E9;
+  background-color: rgba(23, 109, 118, 0.22);
+  border-bottom-color: rgba(162, 160, 68, 0.5);
+}
+
+/* Hide scrollbar for horizontal tab strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-/* Hide scrollbar for IE, Edge and Firefox */
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Noscript container for crawler & fallback without inline styles */
 .noscript-container {
   padding: 20px;
-  font-family: sans-serif;
+  font-family: "Noto Sans Bengali", sans-serif;
   max-width: 800px;
   margin: 0 auto;
+  line-height: 1.75;
 }
 
-
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

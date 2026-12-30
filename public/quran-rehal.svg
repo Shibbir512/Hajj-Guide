@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" fill="none" role="img" aria-label="রেহালের ওপর খোলা কুরআন মাজীদ">
+  <defs>
+    <!-- Wood gradients for carved walnut rehal -->
+    <linearGradient id="woodDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8A5A3B"/>
+      <stop offset="45%" stop-color="#6B4226"/>
+      <stop offset="100%" stop-color="#4A2C17"/>
+    </linearGradient>
+    <linearGradient id="woodLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A67451"/>
+      <stop offset="100%" stop-color="#6F462A"/>
+    </linearGradient>
+    <linearGradient id="woodEdge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#56341C"/>
+      <stop offset="50%" stop-color="#7D5134"/>
+      <stop offset="100%" stop-color="#452813"/>
+    </linearGradient>
+    <!-- Gold cover & illumination gradients -->
+    <linearGradient id="goldFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D7BE6B"/>
+      <stop offset="50%" stop-color="#A2A044"/>
+      <stop offset="100%" stop-color="#7D7B2E"/>
+    </linearGradient>
+    <linearGradient id="leatherCover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A6E77"/>
+      <stop offset="100%" stop-color="#0E4249"/>
+    </linearGradient>
+    <!-- Parchment page gradients -->
+    <linearGradient id="pageLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F6F1E6"/>
+      <stop offset="78%" stop-color="#FFFDF8"/>
+      <stop offset="96%" stop-color="#EFE7D5"/>
+      <stop offset="100%" stop-color="#DCD0B6"/>
+    </linearGradient>
+    <linearGradient id="pageRight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#DCD0B6"/>
+      <stop offset="5%" stop-color="#EFE7D5"/>
+      <stop offset="22%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F4EEE1"/>
+    </linearGradient>
+    <!-- Soft floor shadow -->
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#12545D" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#12545D" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#12545D" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="bookShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#12545D" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- Soft ground shadow beneath rehal -->
+  <ellipse cx="280" cy="364" rx="195" ry="20" fill="url(#floorShadow)"/>
+
+  <!-- Rehal Stand (Back Wing) -->
+  <g>
+    <path d="M180 236 L345 352 C350 356 356 353 356 347 L356 330 L205 224 Z" fill="#4A2C17"/>
+    <path d="M380 236 L215 352 C210 356 204 353 204 347 L204 330 L355 224 Z" fill="url(#woodDark)"/>
+  </g>
+
+  <!-- Rehal Stand (Front Carved X Legs) -->
+  <g filter="url(#bookShadow)">
+    <!-- Left-to-right leg -->
+    <path d="M148 228 L382 356 C388 359 396 355 396 348 L396 334 C396 329 393 325 388 322 L166 200 C158 196 148 202 148 212 Z" fill="url(#woodDark)"/>
+    <!-- Right-to-left leg (front overlay) -->
+    <path d="M412 228 L178 356 C172 359 164 355 164 348 L164 334 C164 329 167 325 172 322 L394 200 C402 196 412 202 412 212 Z" fill="url(#woodLight)"/>
+    <!-- Center hinge wood strip -->
+    <rect x="268" y="256" width="24" height="34" rx="5" fill="#4D2E18" stroke="#A67451" stroke-width="1.5"/>
+    <!-- Decorative carved arch cutouts on front leg -->
+    <path d="M222 308 C228 296 242 296 248 304 L240 314 C234 318 224 316 222 308 Z" fill="#E5F0F2" fill-opacity="0.88"/>
+    <path d="M312 308 C318 296 332 296 338 304 L330 314 C324 318 314 316 312 308 Z" fill="#E5F0F2" fill-opacity="0.88"/>
+    <path d="M358 260 C362 250 374 250 378 258 L372 266 C366 268 360 266 358 260 Z" fill="#E5F0F2" fill-opacity="0.8"/>
+    <!-- Small carved rosette dots -->
+    <circle cx="200" cy="336" r="4" fill="#C9A86B" fill-opacity="0.7"/>
+    <circle cx="360" cy="336" r="4" fill="#C9A86B" fill-opacity="0.7"/>
+    <circle cx="280" cy="273" r="4" fill="#C9A86B" fill-opacity="0.85"/>
+    <!-- Delicate feet knobs -->
+    <rect x="160" y="348" width="22" height="10" rx="5" fill="#4A2C17"/>
+    <rect x="378" y="348" width="22" height="10" rx="5" fill="#4A2C17"/>
+  </g>
+
+  <!-- Leather-bound Quran Covers sitting snugly inside the rehal -->
+  <g filter="url(#bookShadow)">
+    <!-- Outer spine + back cover silhouette -->
+    <path d="M62 128 L272 246 L288 246 L498 128 C502 126 502 120 498 118 L480 108 L280 218 L80 108 L62 118 C58 120 58 126 62 128 Z" fill="url(#leatherCover)"/>
+    <!-- Gold rim along cover bottom edge -->
+    <path d="M68 126 L274 242 L286 242 L492 126" stroke="url(#goldFrame)" stroke-width="2.5" fill="none" opacity="0.9"/>
+
+    <!-- Stacked page thickness left -->
+    <path d="M74 114 L276 226 L276 239 L72 125 Z" fill="#E6D9BE"/>
+    <path d="M74 119 L276 231" stroke="#CBBBA0" stroke-width="1"/>
+    <path d="M73 122 L276 235" stroke="#BFA882" stroke-width="1"/>
+
+    <!-- Stacked page thickness right -->
+    <path d="M486 114 L284 226 L284 239 L488 125 Z" fill="#E2D4B7"/>
+    <path d="M486 119 L284 231" stroke="#CBBBA0" stroke-width="1"/>
+    <path d="M487 122 L284 235" stroke="#BFA882" stroke-width="1"/>
+
+    <!-- Left Open Page (slightly arched perspective) -->
+    <path d="M279 224 C252 212 192 192 132 152 L74 114 C112 72 146 52 178 46 C220 76 254 116 279 144 Z" fill="url(#pageLeft)" stroke="#DFD5BF" stroke-width="1"/>
+
+    <!-- Right Open Page (slightly arched perspective) -->
+    <path d="M281 224 C308 212 368 192 428 152 L486 114 C448 72 414 52 382 46 C340 76 306 116 281 144 Z" fill="url(#pageRight)" stroke="#DFD5BF" stroke-width="1"/>
+
+    <!-- Center binding gutter shadow -->
+    <path d="M280 144 L280 226" stroke="#9B8E76" stroke-width="2" opacity="0.55"/>
+
+    <!-- Left Page Illuminated Gold & Teal Border -->
+    <path d="M266 206 C240 194 188 176 138 142 L94 112 C126 78 154 62 180 57 C216 84 246 119 266 144 Z" fill="none" stroke="url(#goldFrame)" stroke-width="2"/>
+    <path d="M260 199 C236 188 190 171 145 140 L106 113 C133 85 157 71 180 67 C211 90 239 121 260 144 Z" fill="none" stroke="#176D76" stroke-width="1" opacity="0.55"/>
+
+    <!-- Right Page Illuminated Gold & Teal Border -->
+    <path d="M294 206 C320 194 372 176 422 142 L466 112 C434 78 406 62 380 57 C344 84 314 119 294 144 Z" fill="none" stroke="url(#goldFrame)" stroke-width="2"/>
+    <path d="M300 199 C324 188 370 171 415 140 L454 113 C427 85 403 71 380 67 C349 90 321 121 300 144 Z" fill="none" stroke="#176D76" stroke-width="1" opacity="0.55"/>
+
+    <!-- Decorative Surah Header Cartouche on Left Page -->
+    <path d="M168 83 Q198 102 222 124 L212 135 Q188 113 158 94 Z" fill="#E5F0F2" stroke="url(#goldFrame)" stroke-width="1.2"/>
+    <circle cx="189" cy="109" r="3" fill="#A2A044"/>
+
+    <!-- Subtle stylized calligraphy lines on Left Page -->
+    <g stroke="#273D40" stroke-width="1.7" stroke-linecap="round" opacity="0.55">
+      <line x1="146" y1="104" x2="210" y2="146"/>
+      <line x1="138" y1="112" x2="218" y2="162"/>
+      <line x1="130" y1="120" x2="226" y2="176"/>
+      <line x1="122" y1="127" x2="205" y2="176"/>
+      <line x1="144" y1="148" x2="235" y2="188"/>
+      <line x1="168" y1="168" x2="244" y2="196"/>
+    </g>
+
+    <!-- Decorative Surah Header Cartouche on Right Page -->
+    <path d="M392 83 Q362 102 338 124 L348 135 Q372 113 402 94 Z" fill="#E5F0F2" stroke="url(#goldFrame)" stroke-width="1.2"/>
+    <circle cx="371" cy="109" r="3" fill="#A2A044"/>
+
+    <!-- Subtle stylized calligraphy lines on Right Page -->
+    <g stroke="#273D40" stroke-width="1.7" stroke-linecap="round" opacity="0.55">
+      <line x1="414" y1="104" x2="350" y2="146"/>
+      <line x1="422" y1="112" x2="342" y2="162"/>
+      <line x1="430" y1="120" x2="334" y2="176"/>
+      <line x1="438" y1="127" x2="355" y2="176"/>
+      <line x1="416" y1="148" x2="325" y2="188"/>
+      <line x1="392" y1="168" x2="316" y2="196"/>
+    </g>
+
+    <!-- Silk ribbon bookmark falling gracefully from center -->
+    <path d="M279 224 C279 252 272 280 264 316 L273 308 L280 318 C286 286 286 254 282 224 Z" fill="#176D76"/>
+    <path d="M276 230 C276 254 272 278 267 302" stroke="#A2A044" stroke-width="1" opacity="0.8"/>
+
+    <!-- Tiny gilded rosette ornaments beside outer covers -->
+    <g transform="translate(88, 120) scale(0.7)" opacity="0.9">
+      <circle cx="0" cy="0" r="4" fill="#A2A044"/>
+    </g>
+    <g transform="translate(472, 120) scale(0.7)" opacity="0.9">
+      <circle cx="0" cy="0" r="4" fill="#A2A044"/>
+    </g>
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Search, Filter, BookOpen, ChevronLeft, ChevronRight, HelpCircle, ChevronUp, ChevronDown, Loader2, RotateCcw, LayoutGrid, CheckCircle2, Sparkles, Share2, Copy, Link as LinkIcon } from 'lucide-react';
+import { Search, Filter, BookOpen, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, RotateCcw, LayoutGrid, CheckCircle2, Link as LinkIcon, Tag, ExternalLink, ShieldCheck, FileCheck2 } from 'lucide-react';
 import {
   CATEGORY_META_MAP,
   DEFAULT_DESCRIPTION,
@@ -48,31 +48,57 @@ const getAnswerPreview = (html: string, length = 120) => {
   return text.length > length ? text.substring(0, length) + '...' : text;
 };
 
+// Pure presentational helper: wraps inline Arabic Unicode text runs (never touching HTML tags)
+// so Arabic verses/hadiths render automatically in large Amiri font.
+const ARABIC_RUN_RE = /([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g;
+
+const formatArabicHtml = (html: string): string => {
+  if (!html || !/[\u0600-\u06FF]/.test(html)) return html;
+  return html
+    .split(/(<[^>]+>)/g)
+    .map((part) => {
+      if (part.startsWith('<')) return part;
+      return part.replace(
+        ARABIC_RUN_RE,
+        '<span class="fatwa-arabic" dir="rtl" lang="ar">$1</span>'
+      );
+    })
+    .join('');
+};
+
+// Reusable 8-point Islamic Geometric Star Line Art (SVG)
+const IslamicStar = ({ className = '', stroke = '#176D76' }: { className?: string; stroke?: string }) => (
+  <svg viewBox="0 0 120 120" fill="none" className={className} aria-hidden="true">
+    <g stroke={stroke} strokeWidth="2.5" strokeLinejoin="round">
+      <rect x="26" y="26" width="68" height="68" />
+      <rect x="26" y="26" width="68" height="68" transform="rotate(45 60 60)" />
+      <circle cx="60" cy="60" r="17" />
+      <path d="M60 14 L67 43 L96 24 L77 53 L106 60 L77 67 L96 96 L67 77 L60 106 L53 77 L24 96 L43 67 L14 60 L43 53 L24 24 L53 43 Z" strokeWidth="1.4" opacity="0.7" />
+    </g>
+  </svg>
+);
+
 // Skeleton Card for zero layout shift (CLS = 0)
 const FatwaSkeletonCard = React.memo(() => (
-  <div className="bg-white dark:bg-[#0c2027] border border-black/10 dark:border-[#1c434f] rounded-xl overflow-hidden shadow-sm p-5 sm:p-7 animate-pulse">
+  <div className="bg-white dark:bg-[#0F2428] border border-[#E7E9E2] dark:border-[#1E444A] rounded-2xl overflow-hidden p-6 animate-pulse">
     <div className="flex items-start gap-4">
-      <div className="w-10 h-10 sm:w-11 sm:h-11 bg-slate-200 dark:bg-[#15343e] rounded-xl flex-shrink-0 mt-0.5"></div>
+      <div className="w-10 h-10 bg-[#E5F0F2] dark:bg-[#193B40] rounded-xl flex-shrink-0"></div>
       <div className="flex-1 space-y-3">
-        <div className="h-5 bg-slate-200 dark:bg-[#15343e] rounded-md w-3/4"></div>
-        <div className="h-4 bg-slate-100 dark:bg-[#102931] rounded-md w-full"></div>
-        <div className="flex gap-2 pt-1">
-          <div className="h-6 w-24 bg-slate-200 dark:bg-[#15343e] rounded-md"></div>
-          <div className="h-6 w-20 bg-slate-100 dark:bg-[#102931] rounded-md"></div>
-        </div>
+        <div className="h-5 w-32 bg-[#E5F0F2] dark:bg-[#193B40] rounded-full"></div>
+        <div className="h-6 bg-[#E5F0F2] dark:bg-[#193B40] rounded-md w-4/5"></div>
+        <div className="h-4 bg-[#F4F5F1] dark:bg-[#142F33] rounded-md w-full"></div>
       </div>
     </div>
   </div>
 ));
 
-// Memoized FatwaCard component for performance
+// Memoized FatwaCard — Reference-Based Pale-Blue & Teal Islamic Editorial Design
 const FatwaCard = React.memo(({ 
   fatwa, 
   index, 
   isExpanded, 
   onToggleExpand, 
   selectCategory, 
-  meta, 
   searchTerm, 
   maxSearchScore,
   toBengaliNumber 
@@ -81,6 +107,8 @@ const FatwaCard = React.memo(({
   const fatwaId = idParts[idParts.length - 1] || '';
   const fatwaPath = getFatwaPath(fatwaId);
   const plainQuestion = fatwa.Question?.replace(/<[^>]+>/g, '').slice(0, 60) || '';
+  const formattedQuestion = useMemo(() => formatArabicHtml(fatwa.Question || ''), [fatwa.Question]);
+  const formattedAnswer = useMemo(() => formatArabicHtml(fatwa.Answer || ''), [fatwa.Answer]);
 
   const handleCopyLink = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -92,140 +120,164 @@ const FatwaCard = React.memo(({
   };
 
   return (
-    <div 
+    <article
       id={`fatwa-${fatwaId}`}
-      className="bg-white dark:bg-[#0c2027] border border-black/10 dark:border-[#1c434f] hover:border-[#2b7284]/60 rounded-xl overflow-hidden shadow-sm transition-all duration-200 scroll-mt-24"
+      className={`bg-white dark:bg-[#0F2428] border rounded-2xl overflow-hidden transition-all duration-200 scroll-mt-28 ${
+        isExpanded
+          ? 'border-[#176D76]/40 dark:border-[#7AD1DA]/35 editorial-shadow'
+          : 'border-[#E7E9E2] dark:border-[#1E444A] hover:border-[#176D76]/50 hover:shadow-[0_12px_30px_-14px_rgba(23,109,118,0.18)]'
+      }`}
     >
-      {/* Header Section */}
-      <div 
-        className="p-5 sm:p-7 cursor-pointer hover:bg-slate-50/70 dark:hover:bg-[#0e2730]/50 transition-colors"
+      {/* Question Section */}
+      <div
+        className={`p-5 sm:p-7 cursor-pointer transition-colors ${
+          isExpanded
+            ? 'bg-white dark:bg-[#0F2428]'
+            : 'bg-white dark:bg-[#0F2428] hover:bg-[#F4F8F9] dark:hover:bg-[#132E33]'
+        }`}
         onClick={() => onToggleExpand(index, fatwa)}
         role="button"
         tabIndex={0}
         aria-expanded={isExpanded}
         aria-label={`ফতোয়া বিস্তারিত দেখুন: ${plainQuestion}`}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onToggleExpand(index, fatwa); }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onToggleExpand(index, fatwa);
+          }
+        }}
       >
-        <div className="flex items-start gap-4">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 bg-[#123944]/10 dark:bg-[#123944]/40 text-[#123944] dark:text-[#7fd4e6] border border-[#1b4e5b]/20 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 font-serif font-bold text-lg">
+        <div className="flex items-start gap-3.5 sm:gap-4">
+          <div className="w-10 h-10 rounded-xl bg-[#E5F0F2] dark:bg-[#173A40] text-[#176D76] dark:text-[#7AD1DA] border border-[#CBE0E3] dark:border-[#245259] flex items-center justify-center flex-shrink-0 mt-0.5 font-bold text-[16px]">
             প্র
           </div>
-          
-          <div className="flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <h3 
-                className="text-base sm:text-lg font-serif text-gray-900 dark:text-white leading-relaxed font-bold pr-8" 
-                dangerouslySetInnerHTML={{ __html: fatwa.Question }} 
-              />
-              {isExpanded ? (
-                <ChevronUp className="text-[#174653] dark:text-[#deb37d] w-5 h-5 flex-shrink-0" />
-              ) : (
-                <ChevronDown className="text-gray-500 dark:text-white/50 group-hover:text-[#174653] dark:group-hover:text-[#deb37d] w-5 h-5 flex-shrink-0" />
-              )}
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-2 mb-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={getCategoryPath(fatwa.Category)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selectCategory(fatwa.Category);
+                  }}
+                  aria-label={`${fatwa.Category} ক্যাটাগরির ফতোয়া দেখুন`}
+                  className="inline-flex items-center bg-[#E5F0F2] hover:bg-[#176D76] text-[#12545D] hover:text-white dark:bg-[#173A40] dark:text-[#A6E3E9] dark:hover:bg-[#176D76] dark:hover:text-white px-3 py-1 text-[13px] rounded-full font-bold transition-colors cursor-pointer"
+                >
+                  {fatwa.Category}
+                </a>
+
+                {fatwa.Subcategory && fatwa.Subcategory !== 'Unknown' && (
+                  <span className="bg-[#F4F5F1] dark:bg-[#142F33] text-[#657879] dark:text-[#A8C2C4] border border-[#E7E9E2] dark:border-[#244B50] px-2.5 py-0.5 text-[13px] rounded-full font-medium">
+                    {fatwa.Subcategory}
+                  </span>
+                )}
+
+                {searchTerm && fatwa.searchScore !== undefined && (
+                  <span className="text-[12.5px] px-2.5 py-0.5 rounded-full font-bold bg-[#F4F5F1] text-[#176D76] border border-[#176D76]/25">
+                    মিল: {toBengaliNumber(Math.max(15, Math.min(100, Math.round((fatwa.searchScore / Math.max(1, maxSearchScore)) * 100))))}%
+                  </span>
+                )}
+              </div>
+
+              <span className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${
+                isExpanded
+                  ? 'bg-[#E5F0F2] text-[#176D76] dark:bg-[#173A40] dark:text-[#7AD1DA]'
+                  : 'bg-[#F4F5F1] text-[#657879] dark:bg-[#142F33] dark:text-[#8FA9AC]'
+              }`}>
+                {isExpanded ? (
+                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                )}
+              </span>
             </div>
-            
+
+            <h3
+              className="text-[19px] sm:text-[21px] text-[#273D40] dark:text-white leading-[1.6] font-bold"
+              dangerouslySetInnerHTML={{ __html: formattedQuestion }}
+            />
+
             {!isExpanded && (
-              <p className="text-sm text-gray-600 dark:text-gray-300 font-serif leading-relaxed mb-3 opacity-90">
-                {getAnswerPreview(fatwa.Answer, 130)}
+              <p className="text-[16px] text-[#657879] dark:text-[#AFC6C8] leading-[1.75] mt-2.5">
+                {getAnswerPreview(fatwa.Answer, 145)}
               </p>
             )}
-
-            <div className="flex flex-wrap items-center gap-2 mt-1">
-              <a
-                href={getCategoryPath(fatwa.Category)}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  selectCategory(fatwa.Category);
-                }}
-                aria-label={`${fatwa.Category} ক্যাটাগরির ফতোয়া দেখুন`}
-                className="bg-[#123944]/10 hover:bg-[#123944]/20 text-[#123944] dark:text-[#7fd4e6] dark:bg-[#123944]/30 border border-[#1b4e5b]/20 px-2.5 py-1 text-xs rounded-md font-semibold transition-colors cursor-pointer flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-[#123944]"
-              >
-                <span>{meta?.icon || '📌'}</span>
-                <span>{fatwa.Category}</span>
-              </a>
-
-              {fatwa.Subcategory && fatwa.Subcategory !== 'Unknown' && (
-                <span className="bg-gray-100 dark:bg-white/5 text-gray-700 dark:text-white/70 px-2.5 py-1 text-xs rounded-md font-medium">
-                  {fatwa.Subcategory}
-                </span>
-              )}
-
-              {searchTerm && fatwa.searchScore !== undefined && (
-                <span className="text-[11px] px-2 py-0.5 rounded font-bold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20">
-                  মিল: {toBengaliNumber(Math.max(15, Math.min(100, Math.round((fatwa.searchScore / Math.max(1, maxSearchScore)) * 100))))}%
-                </span>
-              )}
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Answer Section */}
+      {/* Editorial Answer Surface */}
       {isExpanded && (
-        <div className="border-t border-black/5 dark:border-[#1c434f] p-5 sm:p-8 bg-slate-50/50 dark:bg-[#07161c]">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 font-serif font-bold text-lg">
+        <div className="bg-[#F9FCFC] dark:bg-[#0C1D20] border-t border-[#E5F0F2] dark:border-[#1E444A]">
+          <div className="px-5 sm:px-7 pt-5 pb-2 flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-[#176D76] text-white flex items-center justify-center font-bold text-[15px] flex-shrink-0">
               উ
             </div>
-            
-            <div className="flex-1 overflow-hidden">
-              <div 
-                className="text-gray-800 dark:text-[#f2f2f2]/90 text-[15px] sm:text-base leading-relaxed mb-6 font-serif break-words"
-                dangerouslySetInnerHTML={{ __html: fatwa.Answer }} 
-              />
-              
-              <div className="border-t border-dashed border-gray-200 dark:border-[#1c434f] pt-4 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-gray-600 dark:text-white/70 font-medium">
-                  মাসিক আল কাউসার প্রশ্নোত্তর ও ফতোয়া বিভাগ
-                </span>
-                <div className="flex flex-wrap items-center gap-4">
-                  {fatwaId && (
-                    <a
-                      href={fatwaPath}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        window.history.pushState(null, '', fatwaPath);
-                        const titleText = plainQuestion || 'ফতোয়া';
-                        updateDocumentSeo(`${titleText} | মাসিক আল কাউসারের ফতোয়া`, getAnswerPreview(fatwa.Answer, 155), fatwaPath);
-                      }}
-                      className="text-xs text-gray-600 hover:text-[#174653] dark:text-gray-300 dark:hover:text-[#deb37d] font-semibold flex items-center gap-1 transition-colors focus:outline-none focus:ring-1 focus:ring-[#174653] rounded"
-                      title="ফতোয়ার স্থায়ী পেজ"
-                    >
-                      <span>স্থায়ী লিংক</span>
-                    </a>
-                  )}
+            <span className="text-[15.5px] font-bold text-[#12545D] dark:text-[#7AD1DA]">
+              উত্তর ও শরয়ী সমাধান
+            </span>
+            <div className="flex-1 h-px bg-gradient-to-r from-[#A2A044]/55 to-transparent" aria-hidden="true"></div>
+          </div>
 
-                  <button 
-                    onClick={handleCopyLink}
-                    className="text-xs text-gray-600 hover:text-[#174653] dark:text-gray-300 dark:hover:text-[#deb37d] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#174653] rounded"
-                    title="লিংক কপি করুন"
-                    aria-label="ফতোয়ার লিংক কপি করুন"
-                  >
-                    <LinkIcon className="w-3.5 h-3.5" />
-                    <span>লিংক কপি</span>
-                  </button>
-                  
-                  {fatwa.Link && (
-                    <a 
-                      href={fatwa.Link} 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="text-xs text-[#174653] dark:text-[#deb37d] hover:underline font-semibold flex items-center gap-1 focus:outline-none focus:ring-1 focus:ring-[#174653] rounded"
-                      aria-label="মাসিক আল কাউসার ওয়েবসাইট থেকে মূল ফতোয়া দেখুন"
-                    >
-                      <span>মূল ফতোয়া দেখুন</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
-              </div>
+          <div className="px-5 sm:px-7 pb-6 pt-2">
+            <div
+              className="text-[#273D40] dark:text-[#EAF3F4] text-[17.5px] sm:text-[18.5px] leading-[1.95] break-words sm:max-w-prose"
+              dangerouslySetInnerHTML={{ __html: formattedAnswer }}
+            />
+          </div>
+
+          <div className="border-t border-[#E7E9E2] dark:border-[#1E444A] bg-white dark:bg-[#0F2428] px-4 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <span className="hidden sm:inline text-[13px] text-[#657879] dark:text-[#9CB7BA] font-medium">
+              সূত্র: মাসিক আল কাউসার প্রশ্নোত্তর বিভাগ
+            </span>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <button
+                onClick={handleCopyLink}
+                className="flex-1 sm:flex-initial min-h-[42px] px-4 rounded-full bg-[#F4F5F1] hover:bg-[#E5F0F2] dark:bg-[#143035] dark:hover:bg-[#1A3F46] text-[#273D40] dark:text-[#EAF3F4] border border-[#E7E9E2] dark:border-[#245259] font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                title="লিংক কপি করুন"
+                aria-label="ফতোয়ার লিংক কপি করুন"
+              >
+                <LinkIcon className="w-4 h-4 text-[#176D76] dark:text-[#7AD1DA]" aria-hidden="true" />
+                <span>কপি লিংক</span>
+              </button>
+
+              {fatwa.Link && (
+                <a
+                  href={fatwa.Link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 sm:flex-initial min-h-[42px] px-4 rounded-full bg-[#176D76] hover:bg-[#12545D] text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors shadow-xs"
+                  aria-label="মাসিক আল কাউসার ওয়েবসাইট থেকে মূল ফতোয়া দেখুন"
+                >
+                  <span>মূল ফতোয়া</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              )}
+
+              {fatwaId && (
+                <a
+                  href={fatwaPath}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.history.pushState(null, '', fatwaPath);
+                    const titleText = plainQuestion || 'ফতোয়া';
+                    updateDocumentSeo(`${titleText} | মাসিক আল কাউসারের ফতোয়া`, getAnswerPreview(fatwa.Answer, 155), fatwaPath);
+                  }}
+                  className="min-h-[42px] px-4 rounded-full bg-white hover:bg-[#F4F5F1] dark:bg-[#0C1D20] text-[#657879] dark:text-[#AFC6C8] border border-[#E7E9E2] dark:border-[#244B50] font-semibold text-[14px] flex items-center justify-center transition-colors"
+                  title="ফতোয়ার স্থায়ী পেজ"
+                >
+                  <span>লিংক</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
       )}
-    </div>
+    </article>
   );
 });
 
@@ -586,319 +638,455 @@ export const FatwaView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 md:px-12 py-8 md:py-14 relative z-20">
-      
-      {/* Header Banner: Deep Starry Oceanic Teal */}
-      <div className="bg-gradient-to-br from-[#091a1f] via-[#0f2d36] to-[#174653] text-white border border-[#205260]/60 rounded-2xl p-6 sm:p-10 mb-10 shadow-xl shadow-[#091a1f]/35 relative overflow-hidden">
-        {/* Subtle Starry Background Accents */}
-        <div className="absolute top-3 right-16 w-1.5 h-1.5 rounded-full bg-white/70 blur-[0.5px] pointer-events-none animate-pulse"></div>
-        <div className="absolute top-12 right-48 w-1 h-1 rounded-full bg-white/50 blur-[0.5px] pointer-events-none"></div>
-        <div className="absolute bottom-8 right-28 w-2 h-2 rounded-full bg-[#deb37d]/80 blur-[0.5px] pointer-events-none"></div>
-        <div className="absolute top-8 left-1/2 w-1 h-1 rounded-full bg-white/40 pointer-events-none"></div>
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#1f5d6f]/25 rounded-full blur-3xl pointer-events-none"></div>
-        
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-          <div className="flex items-start gap-4">
-            <div className="w-14 h-14 bg-gradient-to-tr from-[#123944] to-[#205f70] rounded-2xl flex items-center justify-center text-white shadow-lg shadow-[#091a1f]/50 border border-[#2f7d92]/40 flex-shrink-0">
-              <BookOpen className="w-7 h-7" />
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#deb37d]/15 text-[#deb37d] text-xs font-bold uppercase tracking-wider mb-2 border border-[#deb37d]/30">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>প্রামাণ্য শরয়ী সমাধান</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-white leading-tight">
-                মাসিক আল কাউসারের ফতোয়া
-              </h1>
-              <p className="text-[#d5e8ed] text-sm sm:text-base font-serif mt-1 max-w-2xl leading-relaxed">
-                জীবনঘনিষ্ঠ বিভিন্ন জিজ্ঞাসা ও তার প্রামাণ্য শরয়ী সমাধান। বিষয়ভিত্তিক ক্যাটাগরি ও উপ-ক্যাটাগরির আলোকে সাজানো হয়েছে।
-              </p>
-            </div>
-          </div>
+    <div className="relative z-20">
+      {/* =========================================================
+          1. ARTISTIC PALE-BLUE EDITORIAL HERO (Reference Inspired)
+      ========================================================== */}
+      <section className="relative bg-[#E5F0F2] dark:bg-[#0D2124] overflow-hidden pt-8 sm:pt-12 pb-0">
+        {/* Decorative 8-point Islamic stars (subtle line-art) */}
+        <IslamicStar
+          stroke="#A2A044"
+          className="hidden sm:block absolute left-[6%] lg:left-[10%] top-[28%] w-24 h-24 lg:w-28 lg:h-28 opacity-55 pointer-events-none"
+        />
+        <IslamicStar
+          stroke="#176D76"
+          className="hidden sm:block absolute right-[6%] lg:right-[10%] top-[20%] w-24 h-24 lg:w-28 lg:h-28 opacity-45 pointer-events-none"
+        />
 
-          <div className="flex items-center gap-3 self-start md:self-auto bg-[#0a1e24]/75 backdrop-blur-md border border-[#205260]/60 px-5 py-3.5 rounded-xl shadow-inner">
-            <div className="text-right">
-              <span className="block text-2xl font-bold font-serif text-[#deb37d] leading-none">
-                {isLoading || !isFullDbLoaded ? TOTAL_FATWA_COUNT_BN : toBengaliNumber(fatwas.length)}
-              </span>
-              <span className="text-[11px] text-[#d5eaf0] font-medium">সর্বমোট ফতোয়া</span>
-            </div>
-            <div className="w-px h-8 bg-white/15 mx-1"></div>
-            <div>
-              <span className="block text-2xl font-bold font-serif text-white leading-none">
-                {isLoading ? '১৫' : toBengaliNumber(categories.length - 1)}
-              </span>
-              <span className="text-[11px] text-[#d5eaf0] font-medium">ক্যাটাগরি</span>
-            </div>
-          </div>
-        </div>
-      </div>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">
+          <p className="text-[13.5px] sm:text-[14.5px] font-semibold text-[#176D76] dark:text-[#7AD1DA] tracking-wide mb-3">
+            ইসলামী ও শরয়ী নির্দেশনার নির্ভরযোগ্য সংগ্রহ
+          </p>
 
-      {/* Category Section: বিষয়ভিত্তিক ক্যাটাগরি */}
-      <div className="mb-12">
-        <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-2">
-            <LayoutGrid className="w-5 h-5 text-[#174653] dark:text-[#deb37d]" />
-            <h2 className="text-lg sm:text-xl font-serif font-bold text-gray-900 dark:text-white tracking-wide">
-              বিষয়ভিত্তিক ক্যাটাগরি
-            </h2>
-          </div>
-          {selectedCategory !== 'All' && (
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                selectCategory('All');
-              }}
-              aria-label="সকল ক্যাটাগরি দেখুন"
-              className="text-xs text-[#174653] dark:text-[#deb37d] hover:underline flex items-center gap-1 font-semibold cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>সকল ক্যাটাগরি দেখুন</span>
-            </a>
-          )}
-        </div>
+          <h1 className="text-[28px] sm:text-[40px] lg:text-[46px] font-bold text-[#273D40] dark:text-white leading-[1.3] max-w-3xl mx-auto">
+            জীবনের প্রতিটি প্রশ্নে
+            <br className="hidden sm:block" />{' '}
+            <span className="text-[#176D76] dark:text-[#7AD1DA]">প্রামাণ্য শরয়ী সমাধান</span>
+          </h1>
 
-        {/* Categories Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-          
-          {/* All Categories Link */}
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              selectCategory('All');
-            }}
-            aria-label="সকল ফতোয়া ক্যাটাগরি"
-            className={`p-4 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between ${
-              selectedCategory === 'All'
-                ? 'bg-gradient-to-br from-[#0f2d36] to-[#184956] text-white border-[#2b7284] shadow-lg shadow-[#091a1f]/35 scale-[1.02]'
-                : 'bg-white dark:bg-[#0c2027] border-black/10 dark:border-[#1c434f] hover:border-[#2b7284] hover:bg-[#0f2d36]/5 dark:hover:bg-[#0f2d36]/40'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-2xl">📚</span>
-              {selectedCategory === 'All' && <CheckCircle2 className="w-4 h-4 text-[#deb37d]" />}
-            </div>
-            <div>
-              <h3 className={`font-serif font-bold text-sm sm:text-base leading-tight ${selectedCategory === 'All' ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
-                সকল ফতোয়া
-              </h3>
-              <p className={`text-[11px] mt-1 font-medium ${selectedCategory === 'All' ? 'text-[#cde5ea]' : 'text-gray-600 dark:text-white/60'}`}>
-                {isLoading ? `${TOTAL_FATWA_COUNT_BN} টি ফতোয়া` : `${toBengaliNumber(fatwas.length)} টি ফতোয়া`}
-              </p>
-            </div>
-          </a>
+          <p className="text-[15.5px] sm:text-[17.5px] text-[#657879] dark:text-[#AFC6C8] mt-3 max-w-2xl mx-auto leading-relaxed">
+            কুরআন-সুন্নাহ ও ফিকহের আলোকে মাসিক আল কাউসারের{' '}
+            <strong className="text-[#12545D] dark:text-[#E5F0F2] font-bold">
+              {isLoading || !isFullDbLoaded ? TOTAL_FATWA_COUNT_BN : toBengaliNumber(fatwas.length)}+
+            </strong>{' '}
+            ফতোয়া ও মাসআলা অনুসন্ধান করুন।
+          </p>
 
-          {/* Individual Category Cards */}
-          {categories.filter(c => c !== 'All').map(cat => {
-            const meta = CATEGORY_META[cat] || { icon: '📌', title: cat, description: '' };
-            const count = categoryCounts[cat] || 0;
-            const isSelected = selectedCategory === cat;
-
-            return (
-              <a
-                key={cat}
-                href={getCategoryPath(cat)}
-                onClick={(e) => {
-                  e.preventDefault();
-                  selectCategory(cat);
+          {/* Prominent Horizontal White Pill Search Bar */}
+          <div className="mt-7 max-w-2xl mx-auto">
+            <div className="relative flex items-center bg-white dark:bg-[#112A2E] rounded-full border border-[#DCE7E9] dark:border-[#1F494F] search-shadow p-1.5 sm:p-2">
+              <Search className="w-5 h-5 text-[#176D76] dark:text-[#7AD1DA] ml-3.5 sm:ml-4 flex-shrink-0" aria-hidden="true" />
+              <input
+                type="text"
+                placeholder="আপনার মাসআলা লিখে খুঁজুন... (নামায, ওযু, রোজা)"
+                aria-label="ফতোয়া বা মাসআলা অনুসন্ধান করুন"
+                className="w-full min-h-[46px] sm:min-h-[48px] px-3 bg-transparent outline-none text-[#273D40] dark:text-white placeholder:text-[#657879] dark:placeholder:text-[#8FB0B3] text-[15.5px] sm:text-[16.5px] font-medium"
+                value={searchInput}
+                onFocus={() => ensureFullDatabaseLoaded()}
+                onChange={(e) => {
+                  ensureFullDatabaseLoaded();
+                  setSearchInput(e.target.value);
                 }}
-                aria-label={`${cat} ক্যাটাগরির ফতোয়া`}
-                className={`p-4 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between group ${
-                  isSelected
-                    ? 'bg-gradient-to-br from-[#0f2d36] to-[#184956] text-white border-[#2b7284] shadow-lg shadow-[#091a1f]/35 scale-[1.02]'
-                    : 'bg-white dark:bg-[#0c2027] border-black/10 dark:border-[#1c434f] hover:border-[#2b7284] hover:bg-[#0f2d36]/5 dark:hover:bg-[#0f2d36]/40'
-                }`}
-                title={meta.description}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-2xl">{meta.icon}</span>
-                  {isSelected && <CheckCircle2 className="w-4 h-4 text-[#deb37d]" />}
-                </div>
-                <div>
-                  <h3 className={`font-serif font-bold text-sm sm:text-base leading-tight group-hover:text-[#174653] dark:group-hover:text-[#deb37d] ${
-                    isSelected ? 'text-white group-hover:text-white' : 'text-gray-900 dark:text-white'
-                  }`}>
-                    {cat}
-                  </h3>
-                  <p className={`text-[11px] mt-1 font-medium ${
-                    isSelected ? 'text-[#cde5ea]' : 'text-gray-600 dark:text-white/60'
-                  }`}>
-                    {isLoading ? 'ফতোয়া তালিকা' : `${toBengaliNumber(count)} টি ফতোয়া`}
-                  </p>
-                </div>
-              </a>
-            );
-          })}
-        </div>
-
-        {/* Active Category Subcategories Chips */}
-        {selectedCategory !== 'All' && subcategories.length > 1 && (
-          <div className="mt-5 p-4 bg-[#0f2d36]/5 dark:bg-[#0c2027] border border-[#205260]/30 rounded-xl">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-xs font-bold text-[#174653] dark:text-[#deb37d] uppercase tracking-wider">
-                🏷️ {selectedCategory} এর উপ-বিভাগসমূহ:
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {subcategories.map(sub => {
-                const isSubSelected = selectedSubcategory === sub;
-                const subCount = sub === 'All' 
-                  ? (categoryCounts[selectedCategory] || 0) 
-                  : (subcategoryCounts[sub] || 0);
-
-                return (
-                  <button
-                    key={sub}
-                    onClick={() => {
-                      setSelectedSubcategory(sub);
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    ensureFullDatabaseLoaded();
+                    startTransition(() => {
+                      setSearchTerm(searchInput);
                       setCurrentPage(1);
                       setExpandedId(0);
-                    }}
-                    aria-label={`${sub} উপ-বিভাগ`}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-                      isSubSelected
-                        ? 'bg-[#123944] text-white shadow-sm font-bold border border-[#276e80]'
-                        : 'bg-white dark:bg-[#09181d] text-gray-700 dark:text-white/80 border border-black/10 dark:border-[#1c434f] hover:border-[#276e80]/50'
-                    }`}
-                  >
-                    <span>{sub === 'All' ? `সকল ${selectedCategory}` : sub}</span>
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                      isSubSelected ? 'bg-black/20 text-[#deb37d]' : 'bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-white/60'
-                    }`}>
-                      {toBengaliNumber(subCount)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Search and Filter Section */}
-      <div ref={resultsRef} className="scroll-mt-20">
-        <div className="bg-white dark:bg-[#0c2027] border border-black/10 dark:border-[#1c434f] p-4 sm:p-6 mb-8 rounded-xl shadow-sm flex flex-col md:flex-row gap-4">
-          <div className="relative flex-1 flex">
-            <input 
-              type="text" 
-              placeholder="ফতোয়া বা মাসআলা অনুসন্ধান করুন... (যেমন: নামাযে ভুল, ওযু, সেহরি, কসর)" 
-              aria-label="ফতোয়া বা মাসআলা অনুসন্ধান করুন"
-              className="w-full pl-4 pr-14 py-3 bg-slate-50 dark:bg-[#08171c] border-2 border-black/10 dark:border-[#1c434f] rounded-lg focus:border-[#205e70] dark:focus:border-[#2b7284] focus:ring-4 focus:ring-[#205e70]/20 outline-none text-gray-900 dark:text-white transition-all shadow-sm"
-              value={searchInput}
-              onFocus={() => ensureFullDatabaseLoaded()}
-              onChange={(e) => {
-                ensureFullDatabaseLoaded();
-                setSearchInput(e.target.value);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
+                    });
+                    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                }}
+              />
+              <button
+                onClick={() => {
                   ensureFullDatabaseLoaded();
                   startTransition(() => {
                     setSearchTerm(searchInput);
                     setCurrentPage(1);
                     setExpandedId(0);
                   });
-                }
-              }}
+                  resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="min-h-[44px] sm:min-h-[46px] px-5 sm:px-7 bg-[#176D76] hover:bg-[#12545D] text-white rounded-full font-bold text-[15px] transition-colors cursor-pointer flex-shrink-0"
+                title="অনুসন্ধান করুন"
+                aria-label="অনুসন্ধান করুন"
+              >
+                খুঁজুন
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Diagonal Curved SVG Transition from Pale Blue to Pure White (behind Quran rehal) */}
+        <div className="relative mt-6 sm:mt-8 z-0 pointer-events-none select-none">
+          <svg viewBox="0 0 1440 220" preserveAspectRatio="none" className="w-full h-28 sm:h-48 block" aria-hidden="true">
+            <path
+              d="M0,155 C340,210 920,70 1440,12 L1440,220 L0,220 Z"
+              className="fill-white dark:fill-[#0B1B1D]"
             />
-            <button 
-              onClick={() => {
-                ensureFullDatabaseLoaded();
-                startTransition(() => {
-                  setSearchTerm(searchInput);
+          </svg>
+        </div>
+      </section>
+
+      {/* =========================================================
+          2. CENTRAL QURAN REHAL VISUAL + FLOATING TOPIC PILLS
+      ========================================================== */}
+      <section className="relative bg-transparent -mt-28 sm:-mt-48 pb-10 sm:pb-16 z-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 relative flex items-center justify-center">
+          {/* Desktop Floating Category Pills (real functional filters!) */}
+          <button
+            onClick={() => selectCategory('নামায')}
+            className="hidden md:flex floating-pill items-center gap-2 px-4 py-2.5 rounded-full text-[14px] font-semibold text-[#273D40] absolute left-4 lg:left-8 top-[16%] cursor-pointer z-20"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#176D76]"></span>
+            <span>নামাযের মাসায়েল</span>
+          </button>
+
+          <button
+            onClick={() => selectCategory('ব্যবসা ও লেনদেন')}
+            className="hidden md:flex floating-pill items-center gap-2 px-4 py-2.5 rounded-full text-[14px] font-semibold text-[#273D40] absolute right-4 lg:right-8 top-[24%] cursor-pointer z-20"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#A2A044]"></span>
+            <span>ব্যবসা ও লেনদেন</span>
+          </button>
+
+          <button
+            onClick={() => selectCategory('পবিত্রতা')}
+            className="hidden md:flex floating-pill items-center gap-2 px-4 py-2.5 rounded-full text-[14px] font-semibold text-[#273D40] absolute left-8 lg:left-16 bottom-[14%] cursor-pointer z-20"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#176D76]"></span>
+            <span>পবিত্রতা ও ওযু</span>
+          </button>
+
+          <button
+            onClick={() => selectCategory('বিবাহ ও তালাক')}
+            className="hidden md:flex floating-pill items-center gap-2 px-4 py-2.5 rounded-full text-[14px] font-semibold text-[#273D40] absolute right-8 lg:right-14 bottom-[18%] cursor-pointer z-20"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#A2A044]"></span>
+            <span>বিবাহ ও তালাক</span>
+          </button>
+
+          {/* Small decorative floating circular badges matching reference */}
+          <div className="hidden md:flex w-11 h-11 rounded-full bg-[#176D76] text-white items-center justify-center shadow-lg absolute left-[18%] top-[48%] z-20" aria-hidden="true">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div className="hidden md:flex w-11 h-11 rounded-full bg-[#A2A044] text-white items-center justify-center shadow-lg absolute right-[24%] bottom-[4%] z-20" aria-hidden="true">
+            <Search className="w-5 h-5" />
+          </div>
+
+          {/* Central Open Quran on Carved Wooden Rehal */}
+          <img
+            src="/quran-rehal.svg"
+            alt="রেহালের ওপর খোলা কুরআন মাজীদ"
+            className="w-[290px] sm:w-[400px] lg:w-[450px] h-auto object-contain select-none relative z-10"
+            width={560}
+            height={400}
+          />
+        </div>
+
+        {/* Mobile Quick Topic Pills beneath image */}
+        <div className="flex md:hidden flex-wrap items-center justify-center gap-2 px-4 mt-2">
+          {['নামায', 'ব্যবসা ও লেনদেন', 'পবিত্রতা', 'বিবাহ ও তালাক'].map((cat) => (
+            <button
+              key={cat}
+              onClick={() => selectCategory(cat)}
+              className="floating-pill px-3.5 py-2 rounded-full text-[13.5px] font-semibold text-[#12545D] cursor-pointer"
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {/* Editorial About / Credibility Band on White Canvas */}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-12 sm:mt-16 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
+          <div className="md:col-span-5 relative flex items-center justify-center">
+            <div className="relative w-full max-w-xs aspect-[4/3] rounded-[32px] bg-[#E5F0F2] dark:bg-[#10292D] flex items-center justify-center p-6">
+              <IslamicStar stroke="#176D76" className="w-40 h-40 opacity-20 absolute" />
+              <div className="relative z-10 bg-white dark:bg-[#143338] rounded-2xl p-6 editorial-shadow text-center w-full border border-[#E7E9E2] dark:border-[#1F494F]">
+                <div className="text-[36px] font-bold text-[#176D76] dark:text-[#7AD1DA] leading-none">
+                  {isLoading || !isFullDbLoaded ? TOTAL_FATWA_COUNT_BN : toBengaliNumber(fatwas.length)}+
+                </div>
+                <div className="text-[14.5px] font-semibold text-[#273D40] dark:text-white mt-2">
+                  প্রামাণ্য ফতোয়া ও মাসআলা
+                </div>
+                <div className="text-[13px] text-[#657879] dark:text-[#9CB7BA] mt-1">
+                  ১৫টি বিষয়ভিত্তিক বিভাগে বিন্যস্ত
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="md:col-span-7 space-y-5">
+            <h2 className="text-[24px] sm:text-[28px] font-bold text-[#176D76] dark:text-[#7AD1DA] leading-snug">
+              আমাদের ফতোয়া সংগ্রহ সম্পর্কে
+            </h2>
+            <p className="text-[16px] sm:text-[17px] text-[#4E6365] dark:text-[#B9D0D2] leading-relaxed">
+              মাসিক আল কাউসারের প্রশ্নোত্তর বিভাগে প্রকাশিত জীবনঘনিষ্ঠ মাসআলাগুলো সহজ বাংলায়, বিষয়ভিত্তিক ক্যাটাগরি ও উপ-বিভাগে সাজিয়ে উপস্থাপন করা হয়েছে—যাতে যেকোনো বয়সের পাঠক সহজেই সঠিক শরয়ী সমাধান খুঁজে পান।
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#E5F0F2] dark:bg-[#16383D] text-[#176D76] dark:text-[#7AD1DA] flex items-center justify-center flex-shrink-0">
+                  <Search className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="font-bold text-[15.5px] text-[#273D40] dark:text-white">দ্রুত ও সহজ অনুসন্ধান</div>
+                  <div className="text-[13.5px] text-[#657879] dark:text-[#9CB7BA] mt-0.5">যেকোনো শব্দ লিখে মুহূর্তে ফতোয়া খুঁজুন</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#F4F5F1] dark:bg-[#1A332C] text-[#A2A044] flex items-center justify-center flex-shrink-0">
+                  <FileCheck2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="font-bold text-[15.5px] text-[#273D40] dark:text-white">মূল সূত্র সংযুক্ত</div>
+                  <div className="text-[13.5px] text-[#657879] dark:text-[#9CB7BA] mt-0.5">প্রতিটি উত্তরের সাথে আল কাউসারের মূল লিংক</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Subtle Olive Gold Highlight Callout matching Reference */}
+            <div className="bg-[#A2A044] text-white rounded-2xl px-5 py-3.5 text-[14.5px] sm:text-[15px] font-medium leading-relaxed shadow-sm">
+              এই সংগ্রহের প্রতিটি প্রশ্ন ও উত্তর সরাসরি মাসিক আল কাউসার (alkawsar.com) থেকে সংগৃহীত ও যাচাইকৃত।
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          3. SWEEPING TEAL WAVE + CATEGORY BROWSING SECTION
+      ========================================================== */}
+      <div className="relative bg-white dark:bg-[#0B1B1D] pointer-events-none select-none -mb-px">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-16 sm:h-24 block" aria-hidden="true">
+          <path
+            d="M0,25 C340,120 720,10 1080,85 C1240,115 1360,65 1440,35 L1440,120 L0,120 Z"
+            className="fill-[#12545D] dark:fill-[#0F393F]"
+          />
+        </svg>
+      </div>
+
+      <section
+        className="relative bg-gradient-to-b from-[#12545D] to-[#176D76] dark:from-[#0F393F] dark:to-[#124B52] text-white pt-6 pb-14 sm:pb-20"
+        aria-label="বিষয়ভিত্তিক ক্যাটাগরি"
+      >
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center gap-2 text-[#E5F0F2] text-[13.5px] font-semibold mb-2">
+              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+              <span>বিষয়ভিত্তিক বিন্যাস</span>
+            </div>
+            <h2 className="text-[24px] sm:text-[32px] font-bold text-white leading-snug">
+              ফতোয়া সংগ্রহ ও ক্যাটাগরিসমূহ
+            </h2>
+            <p className="text-[15px] sm:text-[16px] text-[#DCEAE6] mt-1.5 max-w-xl mx-auto">
+              আপনার প্রয়োজনীয় বিষয় নির্বাচন করে সংশ্লিষ্ট সকল ফতোয়া ও উপ-বিভাগ একসাথে দেখুন।
+            </p>
+          </div>
+
+          {/* Balanced Refined White Category Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-3.5">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                selectCategory('All');
+              }}
+              aria-label="সকল ফতোয়া ক্যাটাগরি"
+              className={`min-h-[60px] px-4 py-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                selectedCategory === 'All'
+                  ? 'bg-[#A2A044] text-white border-[#B9B75A] shadow-lg'
+                  : 'bg-white text-[#273D40] border-white/80 hover:bg-[#E5F0F2] hover:-translate-y-0.5'
+              }`}
+            >
+              <div className="min-w-0">
+                <span className="block font-bold text-[15px] leading-snug">সকল ফতোয়া</span>
+                <span className={`block text-[12.5px] font-medium mt-0.5 ${selectedCategory === 'All' ? 'text-white/90' : 'text-[#657879]'}`}>
+                  {isLoading ? `${TOTAL_FATWA_COUNT_BN}টি` : `${toBengaliNumber(fatwas.length)}টি`}
+                </span>
+              </div>
+              {selectedCategory === 'All' && <CheckCircle2 className="w-5 h-5 text-white flex-shrink-0" aria-hidden="true" />}
+            </a>
+
+            {categories.filter(c => c !== 'All').map(cat => {
+              const meta = CATEGORY_META[cat] || { icon: '', title: cat, description: '' };
+              const count = categoryCounts[cat] || 0;
+              const isSelected = selectedCategory === cat;
+
+              return (
+                <a
+                  key={cat}
+                  href={getCategoryPath(cat)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    selectCategory(cat);
+                  }}
+                  aria-label={`${cat} ক্যাটাগরির ফতোয়া`}
+                  title={meta.description}
+                  className={`min-h-[60px] px-4 py-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                    isSelected
+                      ? 'bg-[#A2A044] text-white border-[#B9B75A] shadow-lg'
+                      : 'bg-white text-[#273D40] border-white/80 hover:bg-[#E5F0F2] hover:-translate-y-0.5'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <span className="block font-bold text-[15px] leading-snug">{cat}</span>
+                    <span className={`block text-[12.5px] font-medium mt-0.5 ${isSelected ? 'text-white/90' : 'text-[#657879]'}`}>
+                      {isLoading ? 'তালিকা' : `${toBengaliNumber(count)}টি`}
+                    </span>
+                  </div>
+                  {isSelected && <CheckCircle2 className="w-5 h-5 text-white flex-shrink-0" aria-hidden="true" />}
+                </a>
+              );
+            })}
+          </div>
+
+          {selectedCategory !== 'All' && (
+            <div className="text-center mt-6">
+              <button
+                onClick={() => selectCategory('All')}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[14px] font-semibold border border-white/30 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>সকল ক্যাটাগরি দেখুন</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Curved Wave Transition Back to Pure White Editorial Results */}
+      <div className="relative bg-[#176D76] dark:bg-[#124B52] pointer-events-none select-none -mt-px">
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="w-full h-10 sm:h-16 block" aria-hidden="true">
+          <path
+            d="M0,10 C420,90 1020,0 1440,50 L1440,80 L0,80 Z"
+            className="fill-white dark:fill-[#0B1B1D]"
+          />
+        </svg>
+      </div>
+
+      {/* =========================================================
+          4. EDITORIAL FATWA LIST & SUBCATEGORY FILTERS
+      ========================================================== */}
+      <div ref={resultsRef} className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16 scroll-mt-24">
+        {/* Compact Filter Bar above results */}
+        <div className="bg-[#F4F5F1] dark:bg-[#10272B] border border-[#E7E9E2] dark:border-[#1E444A] rounded-2xl p-3.5 sm:p-4 mb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+          <div className="relative flex-1">
+            <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#176D76] dark:text-[#7AD1DA] w-4 h-4 pointer-events-none" aria-hidden="true" />
+            <select
+              className="w-full min-h-[46px] pl-10 pr-4 py-2 bg-white dark:bg-[#0B1B1D] border border-[#E7E9E2] dark:border-[#245259] rounded-xl focus:border-[#176D76] outline-none text-[#273D40] dark:text-white cursor-pointer text-[15px] font-semibold"
+              value={selectedCategory}
+              onChange={(e) => selectCategory(e.target.value)}
+              aria-label="ক্যাটাগরি নির্বাচন করুন"
+            >
+              <option value="All">সব ক্যাটাগরি ({isLoading ? TOTAL_FATWA_COUNT_BN : toBengaliNumber(fatwas.length)})</option>
+              {categories.filter(c => c !== 'All').map(cat => (
+                <option key={cat} value={cat}>
+                  {cat} ({isLoading ? '--' : toBengaliNumber(categoryCounts[cat] || 0)})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {selectedCategory !== 'All' && subcategories.length > 1 && (
+            <div className="relative flex-1">
+              <select
+                className="w-full min-h-[46px] px-4 py-2 bg-white dark:bg-[#0B1B1D] border border-[#E7E9E2] dark:border-[#245259] rounded-xl focus:border-[#176D76] outline-none text-[#273D40] dark:text-white cursor-pointer text-[15px] font-semibold"
+                value={selectedSubcategory}
+                onChange={(e) => {
+                  setSelectedSubcategory(e.target.value);
                   setCurrentPage(1);
                   setExpandedId(0);
-                });
-              }}
-              className="absolute right-1 top-1 bottom-1 px-4 bg-[#123944] hover:bg-[#194e5c] text-white rounded-md flex items-center justify-center transition-colors cursor-pointer shadow-sm"
-              title="অনুসন্ধান করুন"
-              aria-label="অনুসন্ধান করুন"
-            >
-              <Search className="w-5 h-5" />
-            </button>
-          </div>
-          
-          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-            {/* Category Dropdown Filter */}
-            <div className="relative w-full sm:w-48">
-              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#174653] dark:text-[#deb37d] w-4 h-4 pointer-events-none" />
-              <select 
-                className="w-full pl-9 pr-4 py-3 bg-slate-50 dark:bg-[#08171c] border border-black/10 dark:border-[#1c434f] rounded-lg focus:border-[#205e70] outline-none text-gray-900 dark:text-white appearance-none cursor-pointer text-sm"
-                value={selectedCategory}
-                onChange={(e) => selectCategory(e.target.value)}
-                aria-label="ক্যাটাগরি নির্বাচন করুন"
+                }}
+                aria-label="উপ-ক্যাটাগরি নির্বাচন করুন"
               >
-                <option value="All">সব ক্যাটাগরি ({isLoading ? TOTAL_FATWA_COUNT_BN : toBengaliNumber(fatwas.length)})</option>
-                {categories.filter(c => c !== 'All').map(cat => (
-                  <option key={cat} value={cat}>
-                    {cat} ({isLoading ? '--' : toBengaliNumber(categoryCounts[cat] || 0)})
+                <option value="All">সব উপ-বিভাগ</option>
+                {subcategories.filter(s => s !== 'All').map(sub => (
+                  <option key={sub} value={sub}>
+                    {sub} ({toBengaliNumber(subcategoryCounts[sub] || 0)})
                   </option>
                 ))}
               </select>
             </div>
+          )}
 
-            {/* Subcategory Dropdown if Category is selected */}
-            {selectedCategory !== 'All' && subcategories.length > 1 && (
-              <div className="relative w-full sm:w-48">
-                <select 
-                  className="w-full px-4 py-3 bg-slate-50 dark:bg-[#08171c] border border-black/10 dark:border-[#1c434f] rounded-lg focus:border-[#205e70] outline-none text-gray-900 dark:text-white appearance-none cursor-pointer text-sm"
-                  value={selectedSubcategory}
-                  onChange={(e) => { 
-                    setSelectedSubcategory(e.target.value); 
-                    setCurrentPage(1); 
-                    setExpandedId(0);
-                  }}
-                  aria-label="উপ-ক্যাটাগরি নির্বাচন করুন"
-                >
-                  <option value="All">সব উপ-বিভাগ</option>
-                  {subcategories.filter(s => s !== 'All').map(sub => (
-                    <option key={sub} value={sub}>
-                      {sub} ({toBengaliNumber(subcategoryCounts[sub] || 0)})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {(selectedCategory !== 'All' || selectedSubcategory !== 'All' || searchTerm) && (
-              <button
-                onClick={resetAllFilters}
-                className="px-4 py-3 border border-red-200 dark:border-red-900/40 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-lg transition-colors text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-                title="ফিল্টার ক্লিয়ার করুন"
-                aria-label="ফিল্টার রিসেট করুন"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>রিসেট</span>
-              </button>
-            )}
-          </div>
+          {(selectedCategory !== 'All' || selectedSubcategory !== 'All' || searchTerm) && (
+            <button
+              onClick={resetAllFilters}
+              className="min-h-[46px] px-5 border border-[#176D76]/30 text-[#12545D] dark:text-[#7AD1DA] bg-white dark:bg-[#0B1B1D] hover:bg-[#E5F0F2] rounded-xl transition-colors text-[14px] font-bold flex items-center justify-center gap-2 cursor-pointer"
+              title="ফিল্টার ক্লিয়ার করুন"
+              aria-label="ফিল্টার রিসেট করুন"
+            >
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              <span>রিসেট</span>
+            </button>
+          )}
         </div>
 
-        {/* Results Count & Current Active Filters Summary */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm">
-          <div className="text-gray-600 dark:text-white/60 font-medium">
-            সর্বমোট <strong className="text-[#174653] dark:text-[#deb37d] font-bold">{isLoading ? '...' : toBengaliNumber(filteredFatwas.length)}</strong> টি ফতোয়া পাওয়া গেছে
+        {/* Subcategory Pills */}
+        {selectedCategory !== 'All' && subcategories.length > 1 && (
+          <div className="mb-6 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#12545D] dark:text-[#7AD1DA] mr-1">
+              <Tag className="w-4 h-4" aria-hidden="true" />
+              উপ-বিভাগ:
+            </span>
+            {subcategories.map(sub => {
+              const isSubSelected = selectedSubcategory === sub;
+              const subCount = sub === 'All'
+                ? (categoryCounts[selectedCategory] || 0)
+                : (subcategoryCounts[sub] || 0);
+
+              return (
+                <button
+                  key={sub}
+                  onClick={() => {
+                    setSelectedSubcategory(sub);
+                    setCurrentPage(1);
+                    setExpandedId(0);
+                  }}
+                  aria-label={`${sub} উপ-বিভাগ`}
+                  className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer flex items-center gap-2 border ${
+                    isSubSelected
+                      ? 'bg-[#176D76] text-white border-[#176D76]'
+                      : 'bg-white dark:bg-[#0F2428] text-[#273D40] dark:text-[#EAF3F4] border-[#E7E9E2] dark:border-[#1E444A] hover:border-[#176D76]'
+                  }`}
+                >
+                  <span>{sub === 'All' ? `সব ${selectedCategory}` : sub}</span>
+                  <span className={`text-[12px] px-1.5 py-0.5 rounded-full ${
+                    isSubSelected ? 'bg-white/20 text-white' : 'bg-[#E5F0F2] dark:bg-[#173A40] text-[#176D76] dark:text-[#7AD1DA]'
+                  }`}>
+                    {toBengaliNumber(subCount)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Results Count */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-[15px]">
+          <div className="text-[#657879] dark:text-[#AFC6C8] font-medium">
+            মোট <strong className="text-[#176D76] dark:text-[#7AD1DA] font-bold">{isLoading ? '...' : toBengaliNumber(filteredFatwas.length)}</strong>টি ফতোয়া পাওয়া গেছে
             {selectedCategory !== 'All' && (
-              <span className="ml-2 inline-flex items-center gap-1 bg-[#123944]/10 dark:bg-[#123944]/40 text-[#123944] dark:text-[#7fd4e6] border border-[#1b4e5b]/20 px-2.5 py-0.5 rounded-full text-xs font-semibold">
-                ক্যাটাগরি: {selectedCategory}
+              <span className="ml-2 inline-flex items-center bg-[#176D76] text-white px-2.5 py-0.5 rounded-full text-[13px] font-bold">
+                {selectedCategory}
               </span>
             )}
             {selectedSubcategory !== 'All' && (
-              <span className="ml-1 inline-flex items-center gap-1 bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-white/70 px-2.5 py-0.5 rounded-full text-xs font-semibold">
-                উপ-বিভাগ: {selectedSubcategory}
+              <span className="ml-1.5 inline-flex items-center bg-[#E5F0F2] dark:bg-[#173A40] text-[#12545D] dark:text-[#A6E3E9] px-2.5 py-0.5 rounded-full text-[13px] font-semibold">
+                {selectedSubcategory}
               </span>
             )}
             {searchTerm && (
-              <span className="ml-1 inline-flex items-center gap-1 bg-[#123944]/10 dark:bg-[#123944]/30 text-[#174653] dark:text-[#7fd4e6] border border-[#1b4e5b]/20 px-2.5 py-0.5 rounded-full text-xs">
-                অনুসন্ধান: "{searchTerm}"
+              <span className="ml-1.5 inline-flex items-center bg-[#F4F5F1] text-[#273D40] border border-[#A2A044]/40 px-2.5 py-0.5 rounded-full text-[13px] font-bold">
+                “{searchTerm}”
               </span>
             )}
           </div>
 
           {totalPages > 1 && (
-            <div className="text-xs text-gray-500 dark:text-white/50 font-bold uppercase tracking-widest">
+            <div className="text-[13.5px] text-[#657879] dark:text-[#9CB7BA] font-bold">
               পৃষ্ঠা {toBengaliNumber(currentPage)} / {toBengaliNumber(totalPages)}
             </div>
           )}
@@ -912,7 +1100,7 @@ export const FatwaView: React.FC = () => {
             ))
           ) : (
             currentFatwas.map((fatwa, index) => (
-              <FatwaCard 
+              <FatwaCard
                 key={`${fatwa.Link}-${index}`}
                 fatwa={fatwa}
                 index={index}
@@ -926,12 +1114,12 @@ export const FatwaView: React.FC = () => {
               />
             ))
           )}
-          
+
           {!isLoading && preloadedFatwa && !isFullDbLoaded && (
             <div className="pt-4 text-center">
               <button
                 onClick={resetAllFilters}
-                className="px-6 py-3 bg-[#123944] hover:bg-[#194e5c] text-white rounded-xl text-sm font-bold transition-colors cursor-pointer shadow-sm"
+                className="min-h-[48px] px-7 bg-[#176D76] hover:bg-[#12545D] text-white rounded-full text-[15.5px] font-bold transition-colors cursor-pointer shadow-sm"
               >
                 সকল {TOTAL_FATWA_COUNT_BN}টি ফতোয়া ব্রাউজ করুন
               </button>
@@ -939,16 +1127,16 @@ export const FatwaView: React.FC = () => {
           )}
 
           {!isLoading && currentFatwas.length === 0 && (
-            <div className="text-center py-20 bg-white dark:bg-[#0c2027] border border-black/10 dark:border-[#1c434f] rounded-xl">
-              <BookOpen className="w-12 h-12 text-gray-300 dark:text-white/20 mx-auto mb-4" />
-              <h3 className="text-xl font-serif text-gray-700 dark:text-white/70 mb-2">কোনো ফতোয়া পাওয়া যায়নি</h3>
-              <p className="text-sm text-gray-600 dark:text-white/60 max-w-sm mx-auto mb-4">
-                আপনার অনুসন্ধানের সাথে মিলে এমন কোনো ফতোয়া পাওয়া যায়নি। অন্য কোনো শব্দ দিয়ে অনুসন্ধান করুন।
+            <div className="text-center py-16 px-4 bg-[#F4F5F1] dark:bg-[#0F2428] border border-[#E7E9E2] dark:border-[#1E444A] rounded-2xl">
+              <BookOpen className="w-12 h-12 text-[#176D76]/45 mx-auto mb-3" aria-hidden="true" />
+              <h3 className="text-[20px] font-bold text-[#273D40] dark:text-white mb-2">কোনো ফতোয়া পাওয়া যায়নি</h3>
+              <p className="text-[15.5px] text-[#657879] dark:text-[#AFC6C8] max-w-sm mx-auto mb-5 leading-relaxed">
+                আপনার অনুসন্ধানের সাথে মিলে এমন কোনো ফতোয়া পাওয়া যায়নি। অন্য শব্দ দিয়ে আবার চেষ্টা করুন।
               </p>
               <button
                 onClick={resetAllFilters}
                 aria-label="সকল ফতোয়া দেখুন"
-                className="px-5 py-2.5 bg-[#123944] text-white rounded-lg text-xs font-bold hover:bg-[#194e5c] transition-colors cursor-pointer"
+                className="min-h-[44px] px-6 bg-[#176D76] text-white rounded-full text-[15px] font-bold hover:bg-[#12545D] transition-colors cursor-pointer"
               >
                 সব ফতোয়া দেখুন
               </button>
@@ -959,36 +1147,38 @@ export const FatwaView: React.FC = () => {
         {/* Pagination */}
         {!isLoading && totalPages > 1 && (
           <div className="flex items-center justify-center gap-3 mt-12">
-            <button 
-              onClick={() => { 
-                setCurrentPage(p => Math.max(1, p - 1)); 
+            <button
+              onClick={() => {
+                setCurrentPage(p => Math.max(1, p - 1));
                 setExpandedId(0);
                 if (resultsRef.current) resultsRef.current.scrollIntoView({ behavior: 'smooth' });
-              }} 
-              disabled={currentPage === 1} 
-              className="p-2.5 border border-black/10 dark:border-[#1c434f] rounded-lg hover:border-[#205e70] dark:hover:border-[#2b7284] disabled:opacity-30 transition-colors text-gray-900 dark:text-white cursor-pointer disabled:cursor-not-allowed"
+              }}
+              disabled={currentPage === 1}
+              className="min-h-[46px] px-5 border border-[#DCE7E9] dark:border-[#245259] rounded-full bg-white dark:bg-[#0F2428] hover:border-[#176D76] hover:bg-[#E5F0F2] disabled:opacity-40 transition-colors text-[#176D76] dark:text-[#7AD1DA] font-bold text-[15px] flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
               title="পূর্ববর্তী পৃষ্ঠা"
               aria-label="পূর্ববর্তী পৃষ্ঠা"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              <span>আগে</span>
             </button>
 
-            <span className="text-xs font-bold tracking-widest uppercase text-gray-600 dark:text-white/60 px-3">
-              পৃষ্ঠা {toBengaliNumber(currentPage)} / {toBengaliNumber(totalPages)}
+            <span className="text-[15px] font-bold text-[#273D40] dark:text-white px-2">
+              {toBengaliNumber(currentPage)} / {toBengaliNumber(totalPages)}
             </span>
 
-            <button 
-              onClick={() => { 
-                setCurrentPage(p => Math.min(totalPages, p + 1)); 
+            <button
+              onClick={() => {
+                setCurrentPage(p => Math.min(totalPages, p + 1));
                 setExpandedId(0);
                 if (resultsRef.current) resultsRef.current.scrollIntoView({ behavior: 'smooth' });
-              }} 
-              disabled={currentPage === totalPages} 
-              className="p-2.5 border border-black/10 dark:border-[#1c434f] rounded-lg hover:border-[#205e70] dark:hover:border-[#2b7284] disabled:opacity-30 transition-colors text-gray-900 dark:text-white cursor-pointer disabled:cursor-not-allowed"
+              }}
+              disabled={currentPage === totalPages}
+              className="min-h-[46px] px-5 border border-[#DCE7E9] dark:border-[#245259] rounded-full bg-white dark:bg-[#0F2428] hover:border-[#176D76] hover:bg-[#E5F0F2] disabled:opacity-40 transition-colors text-[#176D76] dark:text-[#7AD1DA] font-bold text-[15px] flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
               title="পরবর্তী পৃষ্ঠা"
               aria-label="পরবর্তী পৃষ্ঠা"
             >
-              <ChevronRight className="w-5 h-5" />
+              <span>পরে</span>
+              <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         )}

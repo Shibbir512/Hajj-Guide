@@ -60,7 +60,7 @@ const PrayerCard: React.FC<{
     </div>
     
     <div className="space-y-5">
-      <p className="text-2xl leading-relaxed text-right font-serif text-gray-900 dark:text-[#f7eee1] font-semibold" dir="rtl">
+      <p className="arabic-callout" dir="rtl">
         {prayer.arabic}
       </p>
       
@@ -268,137 +268,143 @@ export default function App() {
   }, [isDark]);
 
   return (
-    <div className="min-h-screen bg-[#f5f8f9] dark:bg-[#091a1f] text-gray-900 dark:text-[#f0f7f8] font-sans selection:bg-[#143d47]/20 selection:text-[#143d47] pb-24 overflow-x-hidden transition-colors duration-300">
-      {/* Navigation */}
-      <nav className="sticky top-0 z-50 bg-white/95 dark:bg-[#091a1f]/95 border-b border-[#dbe6e9] dark:border-[#193a44] transition-colors duration-300 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 md:px-12 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center justify-between w-full md:w-auto">
+    <div className="min-h-screen bg-white dark:bg-[#0B1B1D] text-[#273D40] dark:text-[#EAF3F4] font-sans selection:bg-[#176D76]/15 selection:text-[#12545D] overflow-x-hidden transition-colors duration-200">
+      {/* Refined Editorial Header with Distinct Top Accent Border & Crisp White Surface */}
+      <nav className="sticky top-0 z-50 bg-white/95 dark:bg-[#0B1D20]/95 backdrop-blur-md border-b border-[#CBE0E3] dark:border-[#1B3C41] shadow-[0_6px_24px_-14px_rgba(18,84,93,0.18)]">
+        {/* Multi-tone Deep Teal → Olive-Gold → Primary Teal Top Accent Strip */}
+        <div
+          className="h-1.5 w-full bg-gradient-to-r from-[#12545D] via-[#A2A044] to-[#176D76]"
+          style={{ minHeight: '6px' }}
+          aria-hidden="true"
+        ></div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-4 py-3.5">
+            {/* Brand Identity */}
             <a
               href="/"
               onClick={(e) => {
                 e.preventDefault();
                 navigateToView('fatwa', true);
               }}
-              className="flex items-center gap-3 text-left cursor-pointer group"
+              className="flex items-center gap-3 text-left cursor-pointer group min-w-0"
               aria-label="মাসিক আল কাউসারের ফতোয়া হোমপেজ"
             >
-              <div className="w-9 h-9 bg-gradient-to-tr from-[#10353f] to-[#1b4e5b] rounded-xl flex items-center justify-center shadow-md shadow-[#10353f]/25 border border-[#225b6a]/30 flex-shrink-0">
+              <div className="w-10 h-10 bg-gradient-to-br from-[#176D76] to-[#12545D] rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm ring-1 ring-[#A2A044]/35">
                 <BookOpen className="w-5 h-5 text-white" />
               </div>
-              <div className="flex flex-col">
-                <span className="text-base sm:text-lg font-serif font-bold text-gray-950 dark:text-[#f0f7f8] leading-none group-hover:text-[#17434e] dark:group-hover:text-[#deb37d] transition-colors">
+              <div className="flex flex-col min-w-0">
+                <span className="text-[16.5px] sm:text-[18.5px] font-bold text-[#12545D] dark:text-white leading-tight group-hover:text-[#176D76] transition-colors">
                   মাসিক আল কাউসারের ফতোয়া
                 </span>
-                <span className="text-[11px] text-[#17434e] dark:text-[#deb37d] font-semibold tracking-normal mt-1">
-                  বিষয়ভিত্তিক শরয়ী প্রশ্নোত্তর ও মাসায়েল ভাণ্ডার
+                <span className="text-[12px] sm:text-[12.5px] text-[#657879] dark:text-[#9CB7BA] font-medium leading-snug mt-0.5 truncate">
+                  {toBengaliDigits(__FATWA_COUNT__)}টি প্রামাণ্য প্রশ্নোত্তর
                 </span>
               </div>
             </a>
 
-            {/* Quick Actions for Mobile */}
-            <div className="flex items-center gap-2 md:hidden">
-              <button 
-                onClick={() => setIsDark(!isDark)} 
-                className="p-2 border border-[#dbe6e9] dark:border-[#1d434f] bg-white dark:bg-[#0f2931] rounded-full text-gray-700 dark:text-[#f0f7f8] hover:border-[#17434e]/40 transition-all cursor-pointer shadow-sm"
-                aria-label={isDark ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন"}
+            {/* Desktop Inline Navigation */}
+            <div className="hidden md:flex items-center gap-1 lg:gap-2">
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToView('fatwa', true);
+                }}
+                aria-label="ফতোয়া ও মাসায়েল ট্যাব"
+                className={`px-4 py-2 rounded-full text-[15px] font-semibold transition-colors cursor-pointer ${
+                  activeView === 'fatwa'
+                    ? 'text-[#12545D] dark:text-white bg-[#E5F0F2] dark:bg-[#173A40] border border-[#CBE0E3] dark:border-[#245259]'
+                    : 'text-[#273D40] dark:text-[#B9D0D2] hover:text-[#176D76] hover:bg-[#F4F8F9] dark:hover:bg-[#132E33]'
+                }`}
               >
-                {isDark ? <Sun className="w-3.5 h-3.5 text-[#deb37d]" /> : <Moon className="w-3.5 h-3.5 text-[#17434e]" />}
+                ফতোয়া ও মাসায়েল
+              </a>
+              <a
+                href="/guide/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToView('guide');
+                }}
+                aria-label="হজ্জ গাইড ট্যাব"
+                className={`px-4 py-2 rounded-full text-[15px] font-semibold transition-colors cursor-pointer ${
+                  activeView === 'guide'
+                    ? 'text-[#12545D] dark:text-white bg-[#E5F0F2] dark:bg-[#173A40] border border-[#CBE0E3] dark:border-[#245259]'
+                    : 'text-[#273D40] dark:text-[#B9D0D2] hover:text-[#176D76] hover:bg-[#F4F8F9] dark:hover:bg-[#132E33]'
+                }`}
+              >
+                হজ্জ গাইড
+              </a>
+              <a
+                href="/articles/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToView('articles');
+                }}
+                aria-label="প্রবন্ধসমূহ ট্যাব"
+                className={`px-4 py-2 rounded-full text-[15px] font-semibold transition-colors cursor-pointer ${
+                  activeView === 'articles'
+                    ? 'text-[#12545D] dark:text-white bg-[#E5F0F2] dark:bg-[#173A40] border border-[#CBE0E3] dark:border-[#245259]'
+                    : 'text-[#273D40] dark:text-[#B9D0D2] hover:text-[#176D76] hover:bg-[#F4F8F9] dark:hover:bg-[#132E33]'
+                }`}
+              >
+                প্রবন্ধসমূহ
+              </a>
+            </div>
+
+            {/* Right Controls: Bookmarks Pill + Theme Toggle */}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <a
+                href="/bookmarks/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToView('bookmarks');
+                }}
+                aria-label="বুকমার্ক ট্যাব"
+                className={`hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-semibold border transition-colors cursor-pointer ${
+                  activeView === 'bookmarks'
+                    ? 'bg-[#176D76] text-white border-[#176D76]'
+                    : 'bg-[#F4F8F9] dark:bg-[#132E33] text-[#273D40] dark:text-[#EAF3F4] border-[#CBE0E3] dark:border-[#244E54] hover:border-[#176D76] hover:text-[#176D76]'
+                }`}
+              >
+                <Star className="w-4 h-4" />
+                <span>সেভ</span>
+              </a>
+
+              <button
+                onClick={() => setIsDark(!isDark)}
+                className="min-w-[40px] min-h-[40px] p-2 rounded-full bg-[#F4F8F9] dark:bg-[#132E33] border border-[#CBE0E3] dark:border-[#244E54] text-[#176D76] dark:text-[#7AD1DA] hover:border-[#176D76] transition-colors cursor-pointer flex items-center justify-center"
+                aria-label={isDark ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন"}
+                title={isDark ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন"}
+              >
+                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 w-full md:w-auto overflow-hidden">
-            {/* Nav Strip Bar with Deep Starry Teal */}
-            <div className="w-full md:w-auto bg-[#0c232a] border border-[#1b4854] p-1 md:p-1.5 rounded-full shadow-lg shadow-[#0c232a]/30">
-              <div 
-                className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-1 scroll-smooth max-w-full"
-                style={{ 
-                  scrollbarWidth: 'none', 
-                  msOverflowStyle: 'none',
-                  WebkitOverflowScrolling: 'touch'
+          {/* Mobile Compact Pill Tab Strip */}
+          <div className="flex md:hidden items-center gap-1.5 pb-3 overflow-x-auto no-scrollbar">
+            {[
+              { id: 'fatwa' as ActiveView, label: 'ফতোয়া', href: '/' },
+              { id: 'guide' as ActiveView, label: 'হজ্জ গাইড', href: '/guide/' },
+              { id: 'articles' as ActiveView, label: 'প্রবন্ধ', href: '/articles/' },
+              { id: 'bookmarks' as ActiveView, label: 'সেভ', href: '/bookmarks/' },
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToView(item.id, item.id === 'fatwa');
                 }}
+                className={`flex-1 text-center whitespace-nowrap px-3 py-2 rounded-full text-[14px] font-semibold transition-colors cursor-pointer ${
+                  activeView === item.id
+                    ? 'bg-[#176D76] text-white shadow-xs'
+                    : 'bg-[#E5F0F2]/75 dark:bg-[#132E33] text-[#273D40] dark:text-[#B9D0D2]'
+                }`}
               >
-                <a
-                  href="/"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateToView('fatwa', true);
-                  }}
-                  aria-label="ফতোয়া ও মাসায়েল ট্যাব"
-                  className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full font-bold transition-all duration-300 text-xs sm:text-[13px] tracking-wide cursor-pointer flex-shrink-0 ${
-                    activeView === 'fatwa' 
-                      ? 'bg-[#153e48] text-white shadow-md font-extrabold border border-[#2b6d7c]/60 scale-102' 
-                      : 'text-[#e2eff2]/75 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  <HandHeart className="w-4 h-4" />
-                  <span>ফতোয়া ও মাসায়েল</span>
-                </a>
-
-                <a
-                  href="/guide/"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateToView('guide');
-                  }}
-                  aria-label="হজ্জ গাইড ট্যাব"
-                  className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full font-bold transition-all duration-300 text-xs sm:text-[13px] tracking-wide cursor-pointer flex-shrink-0 ${
-                    activeView === 'guide' 
-                      ? 'bg-[#153e48] text-white shadow-md font-extrabold border border-[#2b6d7c]/60 scale-102' 
-                      : 'text-[#e2eff2]/75 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>হজ্জ গাইড</span>
-                </a>
-
-                <a
-                  href="/articles/"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateToView('articles');
-                  }}
-                  aria-label="প্রবন্ধসমূহ ট্যাব"
-                  className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full font-bold transition-all duration-300 text-xs sm:text-[13px] tracking-wide cursor-pointer flex-shrink-0 ${
-                    activeView === 'articles' 
-                      ? 'bg-[#153e48] text-white shadow-md font-extrabold border border-[#2b6d7c]/60 scale-102' 
-                      : 'text-[#e2eff2]/75 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  <Info className="w-4 h-4" />
-                  <span>প্রবন্ধসমূহ</span>
-                </a>
-
-                <a
-                  href="/bookmarks/"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateToView('bookmarks');
-                  }}
-                  aria-label="বুকমার্ক ট্যাব"
-                  className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full font-bold transition-all duration-300 text-xs sm:text-[13px] tracking-wide cursor-pointer flex-shrink-0 ${
-                    activeView === 'bookmarks' 
-                      ? 'bg-[#153e48] text-white shadow-md font-extrabold border border-[#2b6d7c]/60 scale-102' 
-                      : 'text-[#e2eff2]/75 hover:text-white hover:bg-white/10'
-                  }`}
-                  title="বুকমার্ক"
-                >
-                  <Star className="w-3.5 h-3.5" />
-                  <span>বুকমার্ক</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Quick Actions for Desktop */}
-            <div className="hidden md:flex items-center">
-              <button 
-                onClick={() => setIsDark(!isDark)} 
-                className="p-2 border border-[#dbe6e9] dark:border-[#1d434f] bg-white dark:bg-[#0f2931] rounded-full hover:border-[#17434e] hover:bg-[#143d47]/10 text-gray-700 dark:text-[#f0f7f8] transition-all cursor-pointer shadow-sm ml-2"
-                aria-label={isDark ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন"}
-              >
-                {isDark ? <Sun className="w-4 h-4 text-[#deb37d]" /> : <Moon className="w-4 h-4 text-[#17434e]" />}
-              </button>
-            </div>
+                {item.label}
+              </a>
+            ))}
           </div>
         </div>
       </nav>
@@ -567,34 +573,62 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Footer */}
-      <footer className="border-t border-[#1b4854] px-8 md:px-12 py-14 bg-[#0c232a] text-[#f0f7f8] max-w-7xl mx-auto transition-colors duration-300">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
-          <div>
-            <div className="text-3xl sm:text-4xl font-serif text-[#deb37d] mb-2 font-bold">{toBengaliDigits(__FATWA_COUNT__)}+</div>
-            <div className="text-[11px] uppercase tracking-widest text-[#a3c7cf] font-bold leading-relaxed">
-              প্রামাণ্য ফতোয়া<br/>Authentic Fatwas
+      {/* Editorial Pale-Blue & White Footer inspired by Reference */}
+      <footer className="relative bg-[#E5F0F2] dark:bg-[#0D2124] text-[#273D40] dark:text-[#EAF3F4] overflow-hidden border-t border-[#D2E2E5] dark:border-[#1B3C41]">
+        {/* Soft organic decorative circle */}
+        <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-white/55 dark:bg-[#176D76]/15 pointer-events-none" aria-hidden="true"></div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
+            {/* Brand Summary */}
+            <div className="md:col-span-5 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 bg-gradient-to-br from-[#176D76] to-[#12545D] rounded-xl flex items-center justify-center flex-shrink-0">
+                  <BookOpen className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <div className="text-[19px] font-bold text-[#12545D] dark:text-white leading-tight">
+                    মাসিক আল কাউসারের ফতোয়া
+                  </div>
+                  <div className="text-[13px] text-[#657879] dark:text-[#9CB7BA] font-medium">
+                    সহজ দ্বীনি সফরসঙ্গী
+                  </div>
+                </div>
+              </div>
+              <p className="text-[15px] text-[#4E6365] dark:text-[#B9D0D2] leading-relaxed max-w-md pt-1">
+                জীবনঘনিষ্ঠ জিজ্ঞাসা ও মাসিক আল কাউসারের প্রামাণ্য শরয়ী সমাধান, বিষয়ভিত্তিক ক্যাটাগরি ও সহজ অনুসন্ধান ব্যবস্থাসহ।
+              </p>
+            </div>
+
+            {/* Navigation Links */}
+            <div className="md:col-span-3">
+              <h3 className="text-[15px] font-bold text-[#12545D] dark:text-[#7AD1DA] mb-3">প্রধান বিভাগ</h3>
+              <ul className="space-y-2 text-[14.5px] text-[#4E6365] dark:text-[#B9D0D2]">
+                <li><a href="/" onClick={(e) => { e.preventDefault(); navigateToView('fatwa', true); }} className="hover:text-[#176D76] transition-colors">ফতোয়া ও মাসায়েল</a></li>
+                <li><a href="/guide/" onClick={(e) => { e.preventDefault(); navigateToView('guide'); }} className="hover:text-[#176D76] transition-colors">হজ্জ গাইড</a></li>
+                <li><a href="/articles/" onClick={(e) => { e.preventDefault(); navigateToView('articles'); }} className="hover:text-[#176D76] transition-colors">প্রবন্ধসমূহ</a></li>
+                <li><a href="/bookmarks/" onClick={(e) => { e.preventDefault(); navigateToView('bookmarks'); }} className="hover:text-[#176D76] transition-colors">সংরক্ষিত বুকমার্ক</a></li>
+              </ul>
+            </div>
+
+            {/* Archive Stats */}
+            <div className="md:col-span-4">
+              <h3 className="text-[15px] font-bold text-[#12545D] dark:text-[#7AD1DA] mb-3">সংগ্রহের তথ্য</h3>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-white/85 dark:bg-[#132E33] border border-[#D2E2E5] dark:border-[#1F494F] rounded-2xl p-4">
+                  <div className="text-[24px] font-bold text-[#176D76] dark:text-[#7AD1DA] leading-none">{toBengaliDigits(__FATWA_COUNT__)}+</div>
+                  <div className="text-[13px] text-[#657879] dark:text-[#9CB7BA] mt-1 font-medium">প্রামাণ্য ফতোয়া</div>
+                </div>
+                <div className="bg-white/85 dark:bg-[#132E33] border border-[#D2E2E5] dark:border-[#1F494F] rounded-2xl p-4">
+                  <div className="text-[24px] font-bold text-[#A2A044] leading-none">১৫টি</div>
+                  <div className="text-[13px] text-[#657879] dark:text-[#9CB7BA] mt-1 font-medium">বিষয়ভিত্তিক বিভাগ</div>
+                </div>
+              </div>
             </div>
           </div>
-          <div>
-            <div className="text-3xl sm:text-4xl font-serif text-[#deb37d] mb-2 font-bold">১৫+</div>
-            <div className="text-[11px] uppercase tracking-widest text-[#a3c7cf] font-bold leading-relaxed">
-              বিষয়ভিত্তিক ক্যাটাগরি<br/>Categories
-            </div>
-          </div>
-          <div>
-            <div className="text-3xl sm:text-4xl font-serif text-[#deb37d] mb-2 font-bold">মাসিক</div>
-            <div className="text-[11px] uppercase tracking-widest text-[#a3c7cf] font-bold leading-relaxed">
-              আল কাউসার সূত্র<br/>Al-Kawsar Archive
-            </div>
-          </div>
-          <div className="flex flex-col items-start md:items-end justify-center">
-            <span className="text-[11px] uppercase tracking-widest text-[#deb37d] mb-2 font-bold">
-              সহজ দ্বীনি সফরসঙ্গী
-            </span>
-            <p className="text-xs text-[#a3c7cf] text-left md:text-right">
-              মাসিক আল কাউসারের ফতোয়া ও সহজ হজ্জ গাইড
-            </p>
+
+          <div className="mt-10 pt-6 border-t border-[#C9DCE0] dark:border-[#1F494F] flex flex-col sm:flex-row items-center justify-between gap-2 text-[13.5px] text-[#657879] dark:text-[#9CB7BA]">
+            <span>সূত্র: মাসিক আল কাউসার (alkawsar.com)</span>
+            <span>বিষয়ভিত্তিক শরয়ী প্রশ্নোত্তর ও হজ্জ গাইড</span>
           </div>
         </div>
       </footer>
