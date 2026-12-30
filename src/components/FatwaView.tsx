@@ -1,5 +1,36 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Search, Filter, BookOpen, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, RotateCcw, LayoutGrid, CheckCircle2, Link as LinkIcon, Tag, ExternalLink, ShieldCheck, FileCheck2 } from 'lucide-react';
+import {
+  Search,
+  Filter,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  RotateCcw,
+  LayoutGrid,
+  CheckCircle2,
+  Check,
+  Link as LinkIcon,
+  Tag,
+  ExternalLink,
+  ShieldCheck,
+  FileCheck2,
+  Briefcase,
+  ShoppingBag,
+  Clock,
+  Droplets,
+  HeartHandshake,
+  HandCoins,
+  Compass,
+  Moon,
+  Award,
+  Layers,
+  Scale,
+  Sparkles,
+  Users,
+  ScrollText,
+  CircleAlert,
+} from 'lucide-react';
 import {
   CATEGORY_META_MAP,
   DEFAULT_DESCRIPTION,
@@ -78,21 +109,120 @@ const IslamicStar = ({ className = '', stroke = '#176D76' }: { className?: strin
   </svg>
 );
 
+// Contextual Lucide icon per category (matches exact NFC names in src/utils/routes.ts)
+const getCategoryIcon = (category: string) => {
+  switch (category) {
+    case 'নামায':
+      return Clock;
+    case 'ব্যবসা ও লেনদেন':
+      return Briefcase;
+    case 'পবিত্রতা':
+      return Droplets;
+    case 'বিবাহ ও তালাক':
+      return HeartHandshake;
+    case 'যাকাত ও দান':
+      return HandCoins;
+    case 'হজ্ব ও ওমরাহ':
+      return Compass;
+    case 'রোজা':
+      return Moon;
+    case 'কুরবানী ও আকীকা':
+      return Award;
+    case 'বিবিধ (অন্যান্য)':
+      return Layers;
+    case 'হালাল-হারাম ও অন্যান্য':
+      return CircleAlert;
+    case 'মিরাস ও বণ্টন':
+      return Scale;
+    case 'দোয়া ও আমল':
+      return Sparkles;
+    case 'আদব ও আখলাক':
+      return Users;
+    case 'ইতিহাস ও সীরাত':
+      return ScrollText;
+    case 'ঈমান ও আকীদা':
+      return ShieldCheck;
+    default:
+      return Tag;
+  }
+};
+
+// Delicate olive-gold corner ornament SVG (decorative only)
+const CornerOrnament = ({ className = '' }: { className?: string }) => (
+  <svg
+    viewBox="0 0 64 64"
+    fill="none"
+    className={`pointer-events-none select-none ${className}`}
+    aria-hidden="true"
+  >
+    <path
+      d="M4 60 L4 22 C4 12 12 4 22 4 L60 4"
+      stroke="#A2A044"
+      strokeWidth="1.2"
+      strokeOpacity="0.5"
+    />
+    <path
+      d="M12 52 C12 34 18 18 36 12 C22 14 14 22 12 36"
+      stroke="#A2A044"
+      strokeWidth="1"
+      strokeOpacity="0.45"
+    />
+    <circle cx="14" cy="14" r="3" fill="#A2A044" fillOpacity="0.45" />
+    <path
+      d="M14 6 L16 12 L22 14 L16 16 L14 22 L12 16 L6 14 L12 12 Z"
+      fill="#C9C679"
+      fillOpacity="0.55"
+    />
+  </svg>
+);
+
+// Feathered real white mosque photograph integrated softly in upper-right card corner
+const MosqueLineArt = () => (
+  <div
+    className="fatwa-mosque-photo hidden sm:block absolute top-0 right-0 w-[260px] md:w-[320px] lg:w-[360px] h-[165px] md:h-[195px] pointer-events-none select-none overflow-hidden rounded-tr-[24px] z-[1]"
+    aria-hidden="true"
+  >
+    <img
+      src="/mosque-card-bg.png"
+      alt=""
+      loading="lazy"
+      className="w-full h-full object-cover object-[center_42%] saturate-[0.75] brightness-[1.06] contrast-[0.94] opacity-[0.46] dark:opacity-[0.20]"
+    />
+    {/* Subtle pale-blue/teal atmospheric glaze to harmonize photo with site palette */}
+    <div className="absolute inset-0 bg-gradient-to-l from-[#176D76]/[0.08] via-[#E5F0F2]/[0.16] to-white/75 dark:to-[#0E2326]/90"></div>
+  </div>
+);
+
+// Centered ornamental divider with 8-point star
+const OrnamentalDivider = () => (
+  <div className="flex items-center gap-3 my-5 sm:my-7" aria-hidden="true">
+    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#A2A044]/40 to-[#A2A044]/65"></div>
+    <svg viewBox="0 0 32 32" fill="none" className="w-6 h-6 flex-shrink-0 text-[#A2A044]">
+      <rect x="9" y="9" width="14" height="14" stroke="currentColor" strokeWidth="1.3" strokeOpacity="0.8" />
+      <rect x="9" y="9" width="14" height="14" transform="rotate(45 16 16)" stroke="currentColor" strokeWidth="1.3" strokeOpacity="0.8" />
+      <circle cx="16" cy="16" r="2.2" fill="currentColor" fillOpacity="0.7" />
+    </svg>
+    <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#A2A044]/40 to-[#A2A044]/65"></div>
+  </div>
+);
+
 // Skeleton Card for zero layout shift (CLS = 0)
 const FatwaSkeletonCard = React.memo(() => (
-  <div className="bg-white dark:bg-[#0F2428] border border-[#E7E9E2] dark:border-[#1E444A] rounded-2xl overflow-hidden p-6 animate-pulse">
-    <div className="flex items-start gap-4">
-      <div className="w-10 h-10 bg-[#E5F0F2] dark:bg-[#193B40] rounded-xl flex-shrink-0"></div>
-      <div className="flex-1 space-y-3">
-        <div className="h-5 w-32 bg-[#E5F0F2] dark:bg-[#193B40] rounded-full"></div>
-        <div className="h-6 bg-[#E5F0F2] dark:bg-[#193B40] rounded-md w-4/5"></div>
-        <div className="h-4 bg-[#F4F5F1] dark:bg-[#142F33] rounded-md w-full"></div>
-      </div>
+  <div className="fatwa-card-shell overflow-hidden p-5 sm:p-8 animate-pulse">
+    <div className="flex items-center gap-3 mb-5">
+      <div className="w-11 h-11 sm:w-13 sm:h-13 bg-[#E5F0F2] dark:bg-[#193B40] rounded-[14px] flex-shrink-0"></div>
+      <div className="h-7 w-28 bg-[#E5F0F2] dark:bg-[#193B40] rounded-full"></div>
+      <div className="h-7 w-32 bg-[#F4F5F1] dark:bg-[#142F33] rounded-full"></div>
+    </div>
+    <div className="space-y-3">
+      <div className="h-6 bg-[#E5F0F2] dark:bg-[#193B40] rounded-md w-11/12"></div>
+      <div className="h-6 bg-[#E5F0F2] dark:bg-[#193B40] rounded-md w-3/4"></div>
+      <div className="h-4 bg-[#F4F5F1] dark:bg-[#142F33] rounded-md w-full mt-2"></div>
     </div>
   </div>
 ));
 
-// Memoized FatwaCard — Reference-Based Pale-Blue & Teal Islamic Editorial Design
+// Memoized Ornamental FatwaCard — Built in Current Site Palette (Deep Teal + Primary Teal + Pale Blue + Olive-Gold)
 const FatwaCard = React.memo(({ 
   fatwa, 
   index, 
@@ -103,58 +233,102 @@ const FatwaCard = React.memo(({
   maxSearchScore,
   toBengaliNumber 
 }: any) => {
+  const [copied, setCopied] = useState(false);
+
   const idParts = fatwa.Link?.split('/').filter(Boolean) || [];
   const fatwaId = idParts[idParts.length - 1] || '';
   const fatwaPath = getFatwaPath(fatwaId);
+  const answerPanelId = `fatwa-answer-${fatwaId || index}`;
   const plainQuestion = fatwa.Question?.replace(/<[^>]+>/g, '').slice(0, 60) || '';
   const formattedQuestion = useMemo(() => formatArabicHtml(fatwa.Question || ''), [fatwa.Question]);
   const formattedAnswer = useMemo(() => formatArabicHtml(fatwa.Answer || ''), [fatwa.Answer]);
+  const CategoryIcon = useMemo(() => getCategoryIcon(fatwa.Category), [fatwa.Category]);
 
-  const handleCopyLink = (e: React.MouseEvent) => {
+  const handleCopyLink = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (fatwaId) {
-      const url = `${SITE_URL}${fatwaPath}`;
-      navigator.clipboard.writeText(url);
-      alert('ফতোয়ার লিংক কপি করা হয়েছে!');
+    const url = fatwaId ? `${SITE_URL}${fatwaPath}` : (typeof window !== 'undefined' ? window.location.href : '');
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback for restricted clipboard environments
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      } catch {
+        setCopied(false);
+      }
     }
   };
 
   return (
     <article
       id={`fatwa-${fatwaId}`}
-      className={`bg-white dark:bg-[#0F2428] border rounded-2xl overflow-hidden transition-all duration-200 scroll-mt-28 ${
-        isExpanded
-          ? 'border-[#176D76]/40 dark:border-[#7AD1DA]/35 editorial-shadow'
-          : 'border-[#E7E9E2] dark:border-[#1E444A] hover:border-[#176D76]/50 hover:shadow-[0_12px_30px_-14px_rgba(23,109,118,0.18)]'
-      }`}
+      className="fatwa-card-shell overflow-hidden scroll-mt-28"
     >
-      {/* Question Section */}
-      <div
-        className={`p-5 sm:p-7 cursor-pointer transition-colors ${
-          isExpanded
-            ? 'bg-white dark:bg-[#0F2428]'
-            : 'bg-white dark:bg-[#0F2428] hover:bg-[#F4F8F9] dark:hover:bg-[#132E33]'
-        }`}
-        onClick={() => onToggleExpand(index, fatwa)}
-        role="button"
-        tabIndex={0}
-        aria-expanded={isExpanded}
-        aria-label={`ফতোয়া বিস্তারিত দেখুন: ${plainQuestion}`}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onToggleExpand(index, fatwa);
-          }
-        }}
-      >
-        <div className="flex items-start gap-3.5 sm:gap-4">
-          <div className="w-10 h-10 rounded-xl bg-[#E5F0F2] dark:bg-[#173A40] text-[#176D76] dark:text-[#7AD1DA] border border-[#CBE0E3] dark:border-[#245259] flex items-center justify-center flex-shrink-0 mt-0.5 font-bold text-[16px]">
-            প্র
-          </div>
+      {/* Curved Deep-Teal Ornamental Header Sweep (top-left fading smoothly into white) */}
+      <div className="absolute inset-x-0 top-0 h-[76px] sm:h-[88px] pointer-events-none select-none overflow-hidden rounded-t-[18px] sm:rounded-t-[24px]" aria-hidden="true">
+        <svg viewBox="0 0 1200 100" preserveAspectRatio="none" className="w-full h-full block">
+          <defs>
+            <linearGradient id={`hdrTeal-${fatwaId || index}`} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#12545D" />
+              <stop offset="52%" stopColor="#176D76" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#E5F0F2" stopOpacity="0.18" />
+            </linearGradient>
+            <linearGradient id={`hdrGold-${fatwaId || index}`} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#A2A044" stopOpacity="0.7" />
+              <stop offset="65%" stopColor="#C9C679" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#A2A044" stopOpacity="0.08" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,0 L760,0 C660,58 510,76 340,78 C200,80 90,74 0,88 Z"
+            fill={`url(#hdrTeal-${fatwaId || index})`}
+          />
+          <path
+            d="M0,88 C110,73 240,80 390,77 C540,74 680,55 770,0"
+            fill="none"
+            stroke={`url(#hdrGold-${fatwaId || index})`}
+            strokeWidth="2"
+          />
+        </svg>
+        {/* Subtle geometric lattice overlaid inside the left teal sweep */}
+        <div className="fatwa-lattice-dark absolute inset-y-0 left-0 w-[62%] max-w-[680px] opacity-80 [mask-image:linear-gradient(to_right,black_35%,transparent_95%)]"></div>
+      </div>
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2 mb-2.5">
-              <div className="flex flex-wrap items-center gap-2">
+      {/* Subtle corner ornaments (top-right & bottom-left) */}
+      <CornerOrnament className="absolute top-2.5 right-2.5 w-12 h-12 sm:w-14 sm:h-14 rotate-90 opacity-65 z-[3]" />
+      <CornerOrnament className="absolute bottom-2.5 left-2.5 w-12 h-12 sm:w-14 sm:h-14 -rotate-90 opacity-60 z-[3]" />
+
+      {/* Feathered White Mosque Photo anchored cleanly to top-right corner */}
+      <MosqueLineArt />
+
+      {/* Main Card Body */}
+      <div className="relative z-10 p-4 sm:p-6 md:p-8">
+        {/* TOP HEADER ROW: প্র Badge + Category Pills + Expand/Collapse Button */}
+        <header
+          className="flex items-start sm:items-center justify-between gap-3 cursor-pointer"
+          onClick={() => onToggleExpand(index, fatwa)}
+        >
+          <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
+            {/* Square Deep-Teal "প্র" Emblem Badge */}
+            <div className="relative w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-[13px] sm:rounded-[14px] bg-gradient-to-br from-[#12545D] via-[#176D76] to-[#1D7F89] text-white flex items-center justify-center flex-shrink-0 shadow-[0_8px_20px_-6px_rgba(18,84,93,0.45)] ring-1 ring-inset ring-[#C9C679]/60">
+              <span className="font-bold text-[19px] sm:text-[22px] leading-none" aria-hidden="true">প্র</span>
+            </div>
+
+            {/* Pill Category & Subcategory Tags */}
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:pt-0 min-w-0">
+              {fatwa.Category && (
                 <a
                   href={getCategoryPath(fatwa.Category)}
                   onClick={(e) => {
@@ -163,120 +337,193 @@ const FatwaCard = React.memo(({
                     selectCategory(fatwa.Category);
                   }}
                   aria-label={`${fatwa.Category} ক্যাটাগরির ফতোয়া দেখুন`}
-                  className="inline-flex items-center bg-[#E5F0F2] hover:bg-[#176D76] text-[#12545D] hover:text-white dark:bg-[#173A40] dark:text-[#A6E3E9] dark:hover:bg-[#176D76] dark:hover:text-white px-3 py-1 text-[13px] rounded-full font-bold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#E5F0F2] hover:bg-[#D5E7EA] dark:bg-[#16383D] dark:hover:bg-[#1D484F] text-[#12545D] dark:text-[#A6E3E9] border border-[#176D76]/20 dark:border-[#7AD1DA]/25 text-[13.5px] sm:text-[14.5px] font-semibold transition-all duration-200 hover:-translate-y-px hover:shadow-xs cursor-pointer"
                 >
-                  {fatwa.Category}
+                  <span className="w-6 h-6 rounded-full bg-white dark:bg-[#0E2428] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <CategoryIcon className="w-3.5 h-3.5 text-[#176D76] dark:text-[#7AD1DA]" aria-hidden="true" />
+                  </span>
+                  <span>{fatwa.Category}</span>
                 </a>
+              )}
 
-                {fatwa.Subcategory && fatwa.Subcategory !== 'Unknown' && (
-                  <span className="bg-[#F4F5F1] dark:bg-[#142F33] text-[#657879] dark:text-[#A8C2C4] border border-[#E7E9E2] dark:border-[#244B50] px-2.5 py-0.5 text-[13px] rounded-full font-medium">
-                    {fatwa.Subcategory}
+              {fatwa.Subcategory && fatwa.Subcategory !== 'Unknown' && (
+                <span className="inline-flex items-center gap-1.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#F6F5EC] dark:bg-[#232515] text-[#5B5A23] dark:text-[#DEDB8C] border border-[#A2A044]/35 dark:border-[#A2A044]/40 text-[13.5px] sm:text-[14.5px] font-semibold">
+                  <span className="w-6 h-6 rounded-full bg-white dark:bg-[#17190E] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <ShoppingBag className="w-3.5 h-3.5 text-[#A2A044]" aria-hidden="true" />
                   </span>
-                )}
+                  <span>{fatwa.Subcategory}</span>
+                </span>
+              )}
 
-                {searchTerm && fatwa.searchScore !== undefined && (
-                  <span className="text-[12.5px] px-2.5 py-0.5 rounded-full font-bold bg-[#F4F5F1] text-[#176D76] border border-[#176D76]/25">
-                    মিল: {toBengaliNumber(Math.max(15, Math.min(100, Math.round((fatwa.searchScore / Math.max(1, maxSearchScore)) * 100))))}%
-                  </span>
-                )}
+              {searchTerm && fatwa.searchScore !== undefined && (
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-[12.5px] font-bold bg-white/90 dark:bg-[#122D31] text-[#176D76] dark:text-[#7AD1DA] border border-[#176D76]/25">
+                  মিল: {toBengaliNumber(Math.max(15, Math.min(100, Math.round((fatwa.searchScore / Math.max(1, maxSearchScore)) * 100))))}%
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Circular Expand / Collapse Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleExpand(index, fatwa);
+            }}
+            aria-expanded={isExpanded}
+            aria-controls={answerPanelId}
+            aria-label={isExpanded ? `ফতোয়াটি সংকুচিত করুন: ${plainQuestion}` : `ফতোয়া বিস্তারিত দেখুন: ${plainQuestion}`}
+            className="w-11 h-11 rounded-full bg-white/95 dark:bg-[#112B2F] hover:bg-[#E5F0F2] dark:hover:bg-[#183B40] border border-[#176D76]/20 dark:border-[#7AD1DA]/25 ring-1 ring-[#A2A044]/20 text-[#176D76] dark:text-[#7AD1DA] flex items-center justify-center flex-shrink-0 shadow-[0_6px_16px_-6px_rgba(18,84,93,0.22)] transition-all duration-200 cursor-pointer"
+          >
+            <ChevronUp
+              className={`w-5 h-5 transition-transform duration-300 ${isExpanded ? 'rotate-0' : 'rotate-180'}`}
+              aria-hidden="true"
+            />
+          </button>
+        </header>
+
+        {/* QUESTION SECTION */}
+        <div
+          className="relative mt-5 sm:mt-6 pt-1 cursor-pointer sm:pr-44 md:pr-56"
+          onClick={() => onToggleExpand(index, fatwa)}
+        >
+          <h3
+            className="relative z-10 text-[18.5px] sm:text-[21px] md:text-[24px] font-bold text-[#1B3538] dark:text-[#F1F7F8] leading-[1.78] sm:leading-[1.82] break-words"
+            dangerouslySetInnerHTML={{ __html: formattedQuestion }}
+          />
+
+          {!isExpanded && (
+            <p className="relative z-10 text-[16px] sm:text-[17px] text-[#526A6D] dark:text-[#A9C2C5] leading-[1.8] mt-3">
+              {getAnswerPreview(fatwa.Answer, 150)}
+            </p>
+          )}
+        </div>
+
+        {/* SMOOTH COLLAPSIBLE ANSWER + FOOTER */}
+        <div id={answerPanelId} className="fatwa-accordion" data-open={isExpanded}>
+          <div className="fatwa-accordion-inner">
+            {/* Centered 8-point Star Ornamental Divider */}
+            <OrnamentalDivider />
+
+            {/* Soft Pale-Blue/Teal Inner Answer Panel with Corner Geometric Pattern (where rehal was) */}
+            <section className="fatwa-answer-panel overflow-hidden p-5 sm:p-7 md:p-8" aria-label="উত্তর ও শরয়ী সমাধান">
+              <div
+                className="fatwa-answer-pattern hidden sm:block absolute bottom-0 right-0 w-[230px] md:w-[270px] h-[135px] md:h-[155px] pointer-events-none select-none rounded-br-[20px]"
+                aria-hidden="true"
+              ></div>
+              <CornerOrnament className="absolute top-2 right-2 w-10 h-10 rotate-90 opacity-50" />
+
+              {/* Answer Heading Row */}
+              <div className="relative z-10 flex items-center gap-3.5 mb-5">
+                <div className="w-11 h-11 sm:w-[50px] sm:h-[50px] rounded-[13px] sm:rounded-[14px] bg-gradient-to-br from-[#12545D] via-[#176D76] to-[#1D7F89] text-white flex flex-col items-center justify-center flex-shrink-0 shadow-[0_8px_18px_-6px_rgba(18,84,93,0.4)] ring-1 ring-inset ring-[#C9C679]/60">
+                  <BookOpen className="w-3.5 h-3.5 text-[#E8E6AC] -mb-0.5" aria-hidden="true" />
+                  <span className="font-bold text-[17px] sm:text-[18px] leading-none" aria-hidden="true">উ</span>
+                </div>
+
+                <div className="flex-1 flex items-center gap-3 min-w-0">
+                  <h4 className="text-[19px] sm:text-[22px] font-bold text-[#12545D] dark:text-[#7AD1DA] whitespace-nowrap leading-tight">
+                    উত্তর ও শরয়ী সমাধান
+                  </h4>
+                  <div className="hidden sm:flex items-center flex-1 min-w-[40px]" aria-hidden="true">
+                    <div className="h-px flex-1 bg-gradient-to-r from-[#A2A044]/65 to-[#A2A044]/15"></div>
+                    <span className="w-2 h-2 rotate-45 bg-[#A2A044]/70 -ml-1 flex-shrink-0"></span>
+                  </div>
+                </div>
               </div>
 
-              <span className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${
-                isExpanded
-                  ? 'bg-[#E5F0F2] text-[#176D76] dark:bg-[#173A40] dark:text-[#7AD1DA]'
-                  : 'bg-[#F4F5F1] text-[#657879] dark:bg-[#142F33] dark:text-[#8FA9AC]'
-              }`}>
-                {isExpanded ? (
-                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
+              {/* Answer Body */}
+              <div
+                className="fatwa-answer-body relative z-10 text-[#273D40] dark:text-[#E6F1F2] text-[17px] sm:text-[18.5px] md:text-[19.5px] leading-[1.95] break-words max-w-prose"
+                dangerouslySetInnerHTML={{ __html: formattedAnswer }}
+              />
+            </section>
+
+            {/* FOOTER ROW: Source Attribution + Action Pills */}
+            <footer className="mt-5 sm:mt-6 pt-4 border-t border-[#E5EDF0] dark:border-[#1E444A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5 text-[14.5px] sm:text-[15.5px] text-[#355459] dark:text-[#B5CCD0] font-medium">
+                <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#176D76] to-[#12545D] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <BookOpen className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <span>
+                  সূত্র:{' '}
+                  {fatwa.Link ? (
+                    <a
+                      href={fatwa.Link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#12545D] dark:text-[#7AD1DA] hover:underline font-semibold"
+                    >
+                      মাসিক আল কাউসার প্রশ্নোত্তর বিভাগ
+                    </a>
+                  ) : (
+                    <span>মাসিক আল কাউসার প্রশ্নোত্তর বিভাগ</span>
+                  )}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
+                {/* Copy Link Button with inline "কপি হয়েছে" state */}
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  aria-live="polite"
+                  className={`min-h-[44px] min-w-[124px] px-4 sm:px-5 rounded-full font-semibold text-[14.5px] flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer border ${
+                    copied
+                      ? 'bg-[#E5F0F2] dark:bg-[#173A40] text-[#12545D] dark:text-[#A6E3E9] border-[#176D76]/45'
+                      : 'bg-white dark:bg-[#10262A] hover:bg-[#E5F0F2] dark:hover:bg-[#173A40] text-[#12545D] dark:text-[#EAF3F4] border-[#176D76]/25 dark:border-[#7AD1DA]/25 ring-1 ring-[#A2A044]/15'
+                  }`}
+                  title="লিংক কপি করুন"
+                  aria-label="ফতোয়ার লিংক কপি করুন"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-4 h-4 text-[#176D76] dark:text-[#7AD1DA]" aria-hidden="true" />
+                      <span>কপি হয়েছে</span>
+                    </>
+                  ) : (
+                    <>
+                      <LinkIcon className="w-4 h-4 text-[#176D76] dark:text-[#7AD1DA]" aria-hidden="true" />
+                      <span>কপি লিংক</span>
+                    </>
+                  )}
+                </button>
+
+                {/* Primary Original Fatwa Button */}
+                {fatwa.Link && (
+                  <a
+                    href={fatwa.Link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 sm:flex-initial min-h-[44px] px-5 sm:px-6 rounded-full bg-gradient-to-r from-[#12545D] to-[#176D76] hover:from-[#0E444C] hover:to-[#12545D] text-white font-bold text-[14.5px] flex items-center justify-center gap-2 transition-all duration-200 hover:-translate-y-px active:translate-y-0 shadow-[0_8px_20px_-8px_rgba(18,84,93,0.55)] ring-1 ring-inset ring-[#C9C679]/45"
+                    aria-label="মাসিক আল কাউসার ওয়েবসাইট থেকে মূল ফতোয়া দেখুন"
+                  >
+                    <span>মূল ফতোয়া</span>
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                  </a>
                 )}
-              </span>
-            </div>
 
-            <h3
-              className="text-[19px] sm:text-[21px] text-[#273D40] dark:text-white leading-[1.6] font-bold"
-              dangerouslySetInnerHTML={{ __html: formattedQuestion }}
-            />
-
-            {!isExpanded && (
-              <p className="text-[16px] text-[#657879] dark:text-[#AFC6C8] leading-[1.75] mt-2.5">
-                {getAnswerPreview(fatwa.Answer, 145)}
-              </p>
-            )}
+                {/* Secondary Permanent Link Button */}
+                {fatwaId && (
+                  <a
+                    href={fatwaPath}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      window.history.pushState(null, '', fatwaPath);
+                      const titleText = plainQuestion || 'ফতোয়া';
+                      updateDocumentSeo(`${titleText} | মাসিক আল কাউসারের ফতোয়া`, getAnswerPreview(fatwa.Answer, 155), fatwaPath);
+                    }}
+                    className="min-h-[44px] px-5 rounded-full bg-white dark:bg-[#10262A] hover:bg-[#E5F0F2] dark:hover:bg-[#173A40] text-[#273D40] dark:text-[#CFE0E3] border border-[#DCE5E6] dark:border-[#244E54] font-semibold text-[14.5px] flex items-center justify-center transition-colors"
+                    title="ফতোয়ার স্থায়ী পেজ"
+                  >
+                    <span>লিংক</span>
+                  </a>
+                )}
+              </div>
+            </footer>
           </div>
         </div>
       </div>
-
-      {/* Editorial Answer Surface */}
-      {isExpanded && (
-        <div className="bg-[#F9FCFC] dark:bg-[#0C1D20] border-t border-[#E5F0F2] dark:border-[#1E444A]">
-          <div className="px-5 sm:px-7 pt-5 pb-2 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#176D76] text-white flex items-center justify-center font-bold text-[15px] flex-shrink-0">
-              উ
-            </div>
-            <span className="text-[15.5px] font-bold text-[#12545D] dark:text-[#7AD1DA]">
-              উত্তর ও শরয়ী সমাধান
-            </span>
-            <div className="flex-1 h-px bg-gradient-to-r from-[#A2A044]/55 to-transparent" aria-hidden="true"></div>
-          </div>
-
-          <div className="px-5 sm:px-7 pb-6 pt-2">
-            <div
-              className="text-[#273D40] dark:text-[#EAF3F4] text-[17.5px] sm:text-[18.5px] leading-[1.95] break-words sm:max-w-prose"
-              dangerouslySetInnerHTML={{ __html: formattedAnswer }}
-            />
-          </div>
-
-          <div className="border-t border-[#E7E9E2] dark:border-[#1E444A] bg-white dark:bg-[#0F2428] px-4 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
-            <span className="hidden sm:inline text-[13px] text-[#657879] dark:text-[#9CB7BA] font-medium">
-              সূত্র: মাসিক আল কাউসার প্রশ্নোত্তর বিভাগ
-            </span>
-
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <button
-                onClick={handleCopyLink}
-                className="flex-1 sm:flex-initial min-h-[42px] px-4 rounded-full bg-[#F4F5F1] hover:bg-[#E5F0F2] dark:bg-[#143035] dark:hover:bg-[#1A3F46] text-[#273D40] dark:text-[#EAF3F4] border border-[#E7E9E2] dark:border-[#245259] font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                title="লিংক কপি করুন"
-                aria-label="ফতোয়ার লিংক কপি করুন"
-              >
-                <LinkIcon className="w-4 h-4 text-[#176D76] dark:text-[#7AD1DA]" aria-hidden="true" />
-                <span>কপি লিংক</span>
-              </button>
-
-              {fatwa.Link && (
-                <a
-                  href={fatwa.Link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 sm:flex-initial min-h-[42px] px-4 rounded-full bg-[#176D76] hover:bg-[#12545D] text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors shadow-xs"
-                  aria-label="মাসিক আল কাউসার ওয়েবসাইট থেকে মূল ফতোয়া দেখুন"
-                >
-                  <span>মূল ফতোয়া</span>
-                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              )}
-
-              {fatwaId && (
-                <a
-                  href={fatwaPath}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    window.history.pushState(null, '', fatwaPath);
-                    const titleText = plainQuestion || 'ফতোয়া';
-                    updateDocumentSeo(`${titleText} | মাসিক আল কাউসারের ফতোয়া`, getAnswerPreview(fatwa.Answer, 155), fatwaPath);
-                  }}
-                  className="min-h-[42px] px-4 rounded-full bg-white hover:bg-[#F4F5F1] dark:bg-[#0C1D20] text-[#657879] dark:text-[#AFC6C8] border border-[#E7E9E2] dark:border-[#244B50] font-semibold text-[14px] flex items-center justify-center transition-colors"
-                  title="ফতোয়ার স্থায়ী পেজ"
-                >
-                  <span>লিংক</span>
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </article>
   );
 });
@@ -643,14 +890,14 @@ export const FatwaView: React.FC = () => {
           1. ARTISTIC PALE-BLUE EDITORIAL HERO (Reference Inspired)
       ========================================================== */}
       <section className="relative bg-[#E5F0F2] dark:bg-[#0D2124] overflow-hidden pt-8 sm:pt-12 pb-0">
-        {/* Decorative 8-point Islamic stars (subtle line-art) */}
+        {/* Decorative 8-point Islamic stars (subtle line-art, shown on wide screens so tablets stay clean) */}
         <IslamicStar
           stroke="#A2A044"
-          className="hidden sm:block absolute left-[6%] lg:left-[10%] top-[28%] w-24 h-24 lg:w-28 lg:h-28 opacity-55 pointer-events-none"
+          className="hidden lg:block absolute left-[6%] xl:left-[10%] top-[28%] w-24 h-24 lg:w-28 lg:h-28 opacity-55 pointer-events-none"
         />
         <IslamicStar
           stroke="#176D76"
-          className="hidden sm:block absolute right-[6%] lg:right-[10%] top-[20%] w-24 h-24 lg:w-28 lg:h-28 opacity-45 pointer-events-none"
+          className="hidden lg:block absolute right-[6%] xl:right-[10%] top-[20%] w-24 h-24 lg:w-28 lg:h-28 opacity-45 pointer-events-none"
         />
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">

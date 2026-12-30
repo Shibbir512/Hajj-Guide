@@ -164,6 +164,200 @@ body {
   line-height: 1.75;
 }
 
+/* =========================================================
+   ORNAMENTAL FATWA Q&A CARD (Site Palette: Teal + Pale Blue + Olive-Gold)
+   ========================================================= */
+.fatwa-card-shell {
+  position: relative;
+  background: linear-gradient(155deg, #FFFFFF 0%, #FDFEFE 58%, #F4F9FA 100%);
+  border: 1px solid rgba(23, 109, 118, 0.18);
+  border-radius: 18px;
+  box-shadow:
+    0 14px 36px -14px rgba(18, 84, 93, 0.10),
+    0 3px 10px -2px rgba(18, 84, 93, 0.05);
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+
+@media (min-width: 640px) {
+  .fatwa-card-shell {
+    border-radius: 24px;
+  }
+}
+
+.fatwa-card-shell:hover {
+  border-color: rgba(23, 109, 118, 0.28);
+  box-shadow:
+    0 20px 46px -14px rgba(18, 84, 93, 0.14),
+    0 6px 16px -4px rgba(18, 84, 93, 0.07);
+}
+
+/* Delicate inset olive-gold hairline frame */
+.fatwa-card-shell::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 13px;
+  border: 1px solid rgba(162, 160, 68, 0.26);
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (min-width: 640px) {
+  .fatwa-card-shell::before {
+    inset: 7px;
+    border-radius: 18px;
+  }
+}
+
+.dark .fatwa-card-shell {
+  background: linear-gradient(155deg, #0E2326 0%, #0C1F22 60%, #112A2E 100%);
+  border-color: rgba(122, 209, 218, 0.18);
+  box-shadow:
+    0 18px 44px -16px rgba(0, 0, 0, 0.45),
+    0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.dark .fatwa-card-shell::before {
+  border-color: rgba(201, 198, 121, 0.22);
+}
+
+/* Subtle Islamic geometric lattice (inline SVG data URI, ~4-6% opacity) */
+.fatwa-lattice-dark {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='0.14' stroke-width='0.9'%3E%3Cpath d='M28 2 L35 21 L54 28 L35 35 L28 54 L21 35 L2 28 L21 21 Z'/%3E%3Ccircle cx='28' cy='28' r='8'/%3E%3Cpath d='M0 0 L14 14 M56 0 L42 14 M0 56 L14 42 M56 56 L42 42'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+.fatwa-lattice-soft {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23176D76' stroke-opacity='0.055' stroke-width='0.9'%3E%3Cpath d='M32 4 L39 25 L60 32 L39 39 L32 60 L25 39 L4 32 L25 25 Z'/%3E%3Ccircle cx='32' cy='32' r='9'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+.dark .fatwa-lattice-soft {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%237AD1DA' stroke-opacity='0.05' stroke-width='0.9'%3E%3Cpath d='M32 4 L39 25 L60 32 L39 39 L32 60 L25 39 L4 32 L25 25 Z'/%3E%3Ccircle cx='32' cy='32' r='9'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Soft inner answer panel matching site pale-blue/teal tokens */
+.fatwa-answer-panel {
+  position: relative;
+  background: linear-gradient(160deg, #F8FCFD 0%, #EDF5F7 55%, #E7F1F3 100%);
+  border: 1px solid rgba(23, 109, 118, 0.14);
+  border-radius: 16px;
+}
+
+.fatwa-answer-pattern {
+  background-image: url("/answer-pattern-bg.png");
+  background-size: 300px auto;
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  opacity: 0.72;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 95% 95% at 96% 96%, rgba(0, 0, 0, 1) 24%, rgba(0, 0, 0, 0.55) 56%, transparent 92%);
+  mask-image: radial-gradient(ellipse 95% 95% at 96% 96%, rgba(0, 0, 0, 1) 24%, rgba(0, 0, 0, 0.55) 56%, transparent 92%);
+}
+
+.dark .fatwa-answer-pattern {
+  opacity: 0.14;
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
+/* Softly feathered real mosque photo blending seamlessly into upper-right card corner */
+.fatwa-mosque-photo {
+  -webkit-mask-image:
+    linear-gradient(to left, rgba(0, 0, 0, 1) 25%, rgba(0, 0, 0, 0.5) 60%, transparent 96%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0.35) 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to left, rgba(0, 0, 0, 1) 25%, rgba(0, 0, 0, 0.5) 60%, transparent 96%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0.35) 78%, transparent 100%);
+  mask-composite: intersect;
+}
+
+@media (min-width: 640px) {
+  .fatwa-answer-panel {
+    border-radius: 20px;
+  }
+}
+
+.dark .fatwa-answer-panel {
+  background: linear-gradient(160deg, #112A2E 0%, #0E2428 100%);
+  border-color: rgba(122, 209, 218, 0.16);
+}
+
+/* Smooth CSS-Grid accordion expand/collapse */
+.fatwa-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.fatwa-accordion[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.fatwa-accordion-inner {
+  overflow: hidden;
+}
+
+/* Rich formatting for answer HTML content (links, lists, paragraphs, bold) */
+.fatwa-answer-body p + p {
+  margin-top: 0.9em;
+}
+
+.fatwa-answer-body strong,
+.fatwa-answer-body b {
+  color: #12545D;
+  font-weight: 700;
+}
+
+.dark .fatwa-answer-body strong,
+.dark .fatwa-answer-body b {
+  color: #A6E3E9;
+}
+
+.fatwa-answer-body a {
+  color: #176D76;
+  text-decoration: underline;
+  text-decoration-color: rgba(162, 160, 68, 0.65);
+  text-underline-offset: 4px;
+  font-weight: 600;
+  transition: color 180ms ease;
+}
+
+.fatwa-answer-body a:hover {
+  color: #12545D;
+  text-decoration-color: #176D76;
+}
+
+.dark .fatwa-answer-body a {
+  color: #7AD1DA;
+}
+
+.fatwa-answer-body ul,
+.fatwa-answer-body ol {
+  margin: 0.85em 0;
+  padding-inline-start: 1.5rem;
+}
+
+.fatwa-answer-body ul {
+  list-style-type: disc;
+}
+
+.fatwa-answer-body ol {
+  list-style-type: decimal;
+}
+
+.fatwa-answer-body li {
+  margin-bottom: 0.45em;
+}
+
+.fatwa-answer-body li::marker {
+  color: #A2A044;
+  font-weight: 700;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
