@@ -176,20 +176,20 @@ const CornerOrnament = ({ className = '' }: { className?: string }) => (
   </svg>
 );
 
-// Feathered real white mosque photograph integrated softly in upper-right card corner
+// Feathered real white mosque photograph shifted left of chevron button so dome & minarets stay unobstructed
 const MosqueLineArt = () => (
   <div
-    className="fatwa-mosque-photo hidden sm:block absolute top-0 right-0 w-[260px] md:w-[320px] lg:w-[360px] h-[165px] md:h-[195px] pointer-events-none select-none overflow-hidden rounded-tr-[24px] z-[1]"
+    className="fatwa-mosque-photo absolute top-0 right-7 sm:right-10 md:right-12 w-[185px] h-[116px] sm:w-[270px] md:w-[325px] lg:w-[365px] sm:h-[168px] md:h-[198px] pointer-events-none select-none overflow-hidden z-[1]"
     aria-hidden="true"
   >
     <img
       src="/mosque-card-bg.png"
       alt=""
       loading="lazy"
-      className="w-full h-full object-cover object-[center_42%] saturate-[0.75] brightness-[1.06] contrast-[0.94] opacity-[0.46] dark:opacity-[0.20]"
+      className="w-full h-full object-cover object-[center_42%] saturate-[0.82] brightness-[1.04] contrast-[0.98] opacity-[0.46] sm:opacity-[0.60] dark:opacity-[0.20] sm:dark:opacity-[0.26]"
     />
     {/* Subtle pale-blue/teal atmospheric glaze to harmonize photo with site palette */}
-    <div className="absolute inset-0 bg-gradient-to-l from-[#176D76]/[0.08] via-[#E5F0F2]/[0.16] to-white/75 dark:to-[#0E2326]/90"></div>
+    <div className="absolute inset-0 bg-gradient-to-l from-[#176D76]/[0.05] via-[#E5F0F2]/[0.10] to-white/65 sm:to-white/62 dark:to-[#0E2326]/88"></div>
   </div>
 );
 
@@ -320,14 +320,14 @@ const FatwaCard = React.memo(({
           className="flex items-start sm:items-center justify-between gap-3 cursor-pointer"
           onClick={() => onToggleExpand(index, fatwa)}
         >
-          <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
+          <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
             {/* Square Deep-Teal "প্র" Emblem Badge */}
-            <div className="relative w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-[13px] sm:rounded-[14px] bg-gradient-to-br from-[#12545D] via-[#176D76] to-[#1D7F89] text-white flex items-center justify-center flex-shrink-0 shadow-[0_8px_20px_-6px_rgba(18,84,93,0.45)] ring-1 ring-inset ring-[#C9C679]/60">
-              <span className="font-bold text-[19px] sm:text-[22px] leading-none" aria-hidden="true">প্র</span>
+            <div className="relative w-10 h-10 sm:w-[52px] sm:h-[52px] rounded-[12px] sm:rounded-[14px] bg-gradient-to-br from-[#12545D] via-[#176D76] to-[#1D7F89] text-white flex items-center justify-center flex-shrink-0 shadow-[0_8px_20px_-6px_rgba(18,84,93,0.45)] ring-1 ring-inset ring-[#C9C679]/60">
+              <span className="font-bold text-[18px] sm:text-[22px] leading-none" aria-hidden="true">প্র</span>
             </div>
 
-            {/* Pill Category & Subcategory Tags */}
-            <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:pt-0 min-w-0">
+            {/* Pill Category & Subcategory Tags (compact & left-aligned on mobile) */}
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-1 sm:gap-2 min-w-0">
               {fatwa.Category && (
                 <a
                   href={getCategoryPath(fatwa.Category)}
@@ -337,33 +337,33 @@ const FatwaCard = React.memo(({
                     selectCategory(fatwa.Category);
                   }}
                   aria-label={`${fatwa.Category} ক্যাটাগরির ফতোয়া দেখুন`}
-                  className="inline-flex items-center gap-1.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#E5F0F2] hover:bg-[#D5E7EA] dark:bg-[#16383D] dark:hover:bg-[#1D484F] text-[#12545D] dark:text-[#A6E3E9] border border-[#176D76]/20 dark:border-[#7AD1DA]/25 text-[13.5px] sm:text-[14.5px] font-semibold transition-all duration-200 hover:-translate-y-px hover:shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 pl-1 pr-2.5 py-0.5 sm:pl-1.5 sm:pr-3.5 sm:py-1.5 rounded-full bg-[#E5F0F2] hover:bg-[#D5E7EA] dark:bg-[#16383D] dark:hover:bg-[#1D484F] text-[#12545D] dark:text-[#A6E3E9] border border-[#176D76]/20 dark:border-[#7AD1DA]/25 text-[11.5px] sm:text-[14.5px] font-semibold leading-tight transition-all duration-200 hover:-translate-y-px hover:shadow-xs cursor-pointer max-w-full"
                 >
-                  <span className="w-6 h-6 rounded-full bg-white dark:bg-[#0E2428] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                    <CategoryIcon className="w-3.5 h-3.5 text-[#176D76] dark:text-[#7AD1DA]" aria-hidden="true" />
+                  <span className="w-[18px] h-[18px] sm:w-6 sm:h-6 rounded-full bg-white dark:bg-[#0E2428] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <CategoryIcon className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#176D76] dark:text-[#7AD1DA]" aria-hidden="true" />
                   </span>
-                  <span>{fatwa.Category}</span>
+                  <span className="truncate">{fatwa.Category}</span>
                 </a>
               )}
 
               {fatwa.Subcategory && fatwa.Subcategory !== 'Unknown' && (
-                <span className="inline-flex items-center gap-1.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#F6F5EC] dark:bg-[#232515] text-[#5B5A23] dark:text-[#DEDB8C] border border-[#A2A044]/35 dark:border-[#A2A044]/40 text-[13.5px] sm:text-[14.5px] font-semibold">
-                  <span className="w-6 h-6 rounded-full bg-white dark:bg-[#17190E] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                    <ShoppingBag className="w-3.5 h-3.5 text-[#A2A044]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 sm:gap-1.5 pl-0.5 pr-2 py-[1px] sm:pl-1.5 sm:pr-3.5 sm:py-1.5 rounded-full bg-[#F6F5EC] dark:bg-[#232515] text-[#5B5A23] dark:text-[#DEDB8C] border border-[#A2A044]/35 dark:border-[#A2A044]/40 text-[10px] sm:text-[14px] font-medium sm:font-semibold leading-tight max-w-full">
+                  <span className="w-[15px] h-[15px] sm:w-6 sm:h-6 rounded-full bg-white dark:bg-[#17190E] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <ShoppingBag className="w-2 h-2 sm:w-3.5 sm:h-3.5 text-[#A2A044]" aria-hidden="true" />
                   </span>
-                  <span>{fatwa.Subcategory}</span>
+                  <span className="truncate">{fatwa.Subcategory}</span>
                 </span>
               )}
 
               {searchTerm && fatwa.searchScore !== undefined && (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-[12.5px] font-bold bg-white/90 dark:bg-[#122D31] text-[#176D76] dark:text-[#7AD1DA] border border-[#176D76]/25">
+                <span className="inline-flex items-center px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-[12.5px] font-bold bg-white/90 dark:bg-[#122D31] text-[#176D76] dark:text-[#7AD1DA] border border-[#176D76]/25">
                   মিল: {toBengaliNumber(Math.max(15, Math.min(100, Math.round((fatwa.searchScore / Math.max(1, maxSearchScore)) * 100))))}%
                 </span>
               )}
             </div>
           </div>
 
-          {/* Circular Expand / Collapse Button */}
+          {/* Sleek Translucent Expand / Collapse Button (tucked right so mosque stays unobstructed) */}
           <button
             type="button"
             onClick={(e) => {
@@ -373,10 +373,10 @@ const FatwaCard = React.memo(({
             aria-expanded={isExpanded}
             aria-controls={answerPanelId}
             aria-label={isExpanded ? `ফতোয়াটি সংকুচিত করুন: ${plainQuestion}` : `ফতোয়া বিস্তারিত দেখুন: ${plainQuestion}`}
-            className="w-11 h-11 rounded-full bg-white/95 dark:bg-[#112B2F] hover:bg-[#E5F0F2] dark:hover:bg-[#183B40] border border-[#176D76]/20 dark:border-[#7AD1DA]/25 ring-1 ring-[#A2A044]/20 text-[#176D76] dark:text-[#7AD1DA] flex items-center justify-center flex-shrink-0 shadow-[0_6px_16px_-6px_rgba(18,84,93,0.22)] transition-all duration-200 cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 -mr-1 -mt-1 sm:mt-0 rounded-full bg-white/75 dark:bg-[#112B2F]/80 backdrop-blur-[2px] hover:bg-white dark:hover:bg-[#183B40] border border-[#176D76]/20 dark:border-[#7AD1DA]/25 ring-1 ring-[#A2A044]/20 text-[#176D76] dark:text-[#7AD1DA] flex items-center justify-center flex-shrink-0 shadow-xs transition-all duration-200 cursor-pointer"
           >
             <ChevronUp
-              className={`w-5 h-5 transition-transform duration-300 ${isExpanded ? 'rotate-0' : 'rotate-180'}`}
+              className={`w-4 h-4 transition-transform duration-300 ${isExpanded ? 'rotate-0' : 'rotate-180'}`}
               aria-hidden="true"
             />
           </button>
@@ -408,7 +408,7 @@ const FatwaCard = React.memo(({
             {/* Soft Pale-Blue/Teal Inner Answer Panel with Corner Geometric Pattern (where rehal was) */}
             <section className="fatwa-answer-panel overflow-hidden p-5 sm:p-7 md:p-8" aria-label="উত্তর ও শরয়ী সমাধান">
               <div
-                className="fatwa-answer-pattern hidden sm:block absolute bottom-0 right-0 w-[230px] md:w-[270px] h-[135px] md:h-[155px] pointer-events-none select-none rounded-br-[20px]"
+                className="fatwa-answer-pattern absolute bottom-0 right-0 w-[160px] h-[98px] sm:w-[230px] md:w-[270px] sm:h-[135px] md:h-[155px] pointer-events-none select-none rounded-br-[16px] sm:rounded-br-[20px]"
                 aria-hidden="true"
               ></div>
               <CornerOrnament className="absolute top-2 right-2 w-10 h-10 rotate-90 opacity-50" />
