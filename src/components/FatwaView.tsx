@@ -415,9 +415,8 @@ const FatwaCard = React.memo(({
 
               {/* Answer Heading Row */}
               <div className="relative z-10 flex items-center gap-3.5 mb-5">
-                <div className="w-11 h-11 sm:w-[50px] sm:h-[50px] rounded-[13px] sm:rounded-[14px] bg-gradient-to-br from-[#12545D] via-[#176D76] to-[#1D7F89] text-white flex flex-col items-center justify-center flex-shrink-0 shadow-[0_8px_18px_-6px_rgba(18,84,93,0.4)] ring-1 ring-inset ring-[#C9C679]/60">
-                  <BookOpen className="w-3.5 h-3.5 text-[#E8E6AC] -mb-0.5" aria-hidden="true" />
-                  <span className="font-bold text-[17px] sm:text-[18px] leading-none" aria-hidden="true">উ</span>
+                <div className="w-11 h-11 sm:w-[50px] sm:h-[50px] rounded-[13px] sm:rounded-[14px] bg-gradient-to-br from-[#12545D] via-[#176D76] to-[#1D7F89] text-white flex items-center justify-center flex-shrink-0 shadow-[0_8px_18px_-6px_rgba(18,84,93,0.4)] ring-1 ring-inset ring-[#C9C679]/60">
+                  <span className="font-bold text-[19px] sm:text-[22px] leading-none" aria-hidden="true">উ</span>
                 </div>
 
                 <div className="flex-1 flex items-center gap-3 min-w-0">
